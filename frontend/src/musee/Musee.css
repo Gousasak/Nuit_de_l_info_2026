@@ -109,6 +109,13 @@
 .museum-map-border { fill: none; stroke: #70768d; stroke-width: 1.5; }
 .museum-portal-glow { fill: #683caf; stroke: #c4a0ff; stroke-width: 2; filter: drop-shadow(0 0 7px #c193ff); }
 .portal-finished { fill: #ffe799; stroke: #fff3bb; filter: drop-shadow(0 0 12px #ffad52); }
+.museum-portal-reflection,
+.museum-portal-core { animation: lueur-portail 1.8s ease-in-out infinite alternate; }
+
+@keyframes lueur-portail {
+  from { opacity: .46; }
+  to { opacity: 1; }
+}
 
 .museum-transition {
   position: absolute;
@@ -119,12 +126,12 @@
   background: radial-gradient(circle, #713daeeb, #171327f0 70%);
   color: #fff4e8;
   font: 800 clamp(1.75rem, 7vw, 5rem)/1 var(--mono);
-  animation: traverser-portail 640ms ease-out both;
+  animation: traverser-portail 720ms ease-out both;
 }
 
 @keyframes traverser-portail {
   0% { opacity: 0; }
-  24%, 46% { opacity: 1; }
+  18%, 42% { opacity: .94; }
   100% { opacity: 0; visibility: hidden; }
 }
 
@@ -158,6 +165,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .museum-transition { display: none; }
+  .museum-portal-reflection,
+  .museum-portal-core { animation: none; }
 }
 
 

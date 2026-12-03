@@ -15,12 +15,28 @@ export default function Musee({ onExit }: { onExit: () => void }) {
   const epoque = epoques[jeu.escale]
   const { cells, width } = carte(epoque.tracteur)
 
+  function appuyer(commande: Direction) {
+    if (touches.current.has(commande)) return
+    touches.current.add(commande)
+    setJeu((actuel) => avancer(actuel, commande, .12))
+  }
+
   useEffect(() => {
     surface.current?.focus({ preventScroll: true })
     const commandes = touches.current
     const vider = () => commandes.clear()
     let animation: number
     let precedent = performance.now()
+
+    function enfoncer(event: KeyboardEvent) {
+      if (event.altKey || event.ctrlKey || event.metaKey || !Object.hasOwn(directions, event.key)) return
+      event.preventDefault()
+      appuyer(event.key as Direction)
+    }
+
+    function relacher(event: KeyboardEvent) {
+      if (Object.hasOwn(directions, event.key)) commandes.delete(event.key as Direction)
+    }
 
     function animer(instant: number) {
       const distance = Math.min(instant - precedent, 32) * .004
@@ -31,9 +47,13 @@ export default function Musee({ onExit }: { onExit: () => void }) {
     }
 
     animation = requestAnimationFrame(animer)
+    window.addEventListener('keydown', enfoncer)
+    window.addEventListener('keyup', relacher)
     window.addEventListener('blur', vider)
     return () => {
       cancelAnimationFrame(animation)
+      window.removeEventListener('keydown', enfoncer)
+      window.removeEventListener('keyup', relacher)
       window.removeEventListener('blur', vider)
       vider()
     }
@@ -46,23 +66,7 @@ export default function Musee({ onExit }: { onExit: () => void }) {
 
   return (
     <main className="museum">
-      <section
-        className="museum-game"
-        aria-label="Jeu du Musée du temps"
-        onKeyDown={(event) => {
-          if (!Object.hasOwn(directions, event.key)) return
-          event.preventDefault()
-          const touche = event.key as Direction
-          if (!event.repeat) {
-            touches.current.delete(touche)
-            touches.current.add(touche)
-          }
-        }}
-        onKeyUp={(event) => touches.current.delete(event.key as Direction)}
-        onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget)) touches.current.clear()
-        }}
-      >
+      <section className="museum-game" aria-label="Jeu du Musée du temps">
         <header className="museum-header">
           <button type="button" className="back-button" onClick={onExit}>Accueil</button>
           <p>Musée du temps</p>
@@ -96,8 +100,9 @@ export default function Musee({ onExit }: { onExit: () => void }) {
                 key={key}
                 aria-label={label}
                 onPointerDown={(event) => {
+                  if (event.button !== 0) return
                   event.currentTarget.setPointerCapture(event.pointerId)
-                  touches.current.add(key as Direction)
+                  appuyer(key as Direction)
                 }}
                 onPointerUp={() => touches.current.delete(key as Direction)}
                 onLostPointerCapture={() => touches.current.delete(key as Direction)}

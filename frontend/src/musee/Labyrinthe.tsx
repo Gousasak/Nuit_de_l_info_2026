@@ -49,13 +49,13 @@ export default function Labyrinthe({ cells, width, jeu, heading }: Props) {
         </linearGradient>
       </defs>
       <rect className="museum-ground" width={mapWidth} height={mapHeight} />
-      <ellipse cx={px} cy={py + 7} rx="49" ry="33" fill={`url(#${id}-portal)`} />
+      <ellipse className={jeu.termine ? undefined : 'museum-portal-reflection'} cx={px} cy={py + 7} rx="49" ry="33" fill={`url(#${id}-portal)`} />
       <path d="M12 -4 48 -13v26L12 4Z" transform={`translate(${tx} ${ty}) rotate(${angle})`} fill={`url(#${id}-headlight)`} />
       <path d={walls} fill={`url(#${id}-walls)`} />
       <rect className="museum-map-border" width={mapWidth} height={mapHeight} />
       <g transform={`translate(${px} ${py})`}>
         <ellipse className={jeu.termine ? 'museum-portal-glow portal-finished' : 'museum-portal-glow'} rx="11" ry="15" />
-        <path d="M-5 3c-3-7 1-13 5-13 5 0 7 9 2 13" fill="none" stroke={portalColor} strokeWidth="2" opacity=".8" />
+        <path className={jeu.termine ? undefined : 'museum-portal-core'} d="M-5 3c-3-7 1-13 5-13 5 0 7 9 2 13" fill="none" stroke={portalColor} strokeWidth="2" opacity=".8" />
       </g>
       <g transform={`translate(${tx} ${ty}) rotate(${angle})`}>
         <ellipse cx="-1" cy="2" rx="15" ry="10" fill="#080a13" opacity=".55" />
