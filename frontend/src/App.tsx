@@ -1,13 +1,41 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Musee from './musee/Musee'
 import { epoques } from './musee/epoques'
 import './App.css'
 
+const visiteHash = '#visite'
+
 function App() {
-  const [started, setStarted] = useState(false)
+  const [started, setStarted] = useState(() => window.location.hash === visiteHash)
+
+  useEffect(() => {
+    function synchroniserVisite() {
+      setStarted(window.location.hash === visiteHash)
+    }
+
+    window.addEventListener('hashchange', synchroniserVisite)
+    return () => window.removeEventListener('hashchange', synchroniserVisite)
+  }, [])
+
+  function demarrerVisite() {
+    window.history.pushState({ depuisAccueilMusee: true }, '', visiteHash)
+    setStarted(true)
+  }
+
+  function revenirAccueil() {
+    if (window.history.state?.depuisAccueilMusee) {
+      window.history.back()
+      return
+    }
+
+    const accueil = new URL(window.location.href)
+    accueil.hash = ''
+    window.history.replaceState(null, '', accueil)
+    setStarted(false)
+  }
 
   if (started) {
-    return <Musee onExit={() => setStarted(false)} />
+    return <Musee onExit={revenirAccueil} />
   }
 
   return (
@@ -20,7 +48,7 @@ function App() {
         <div className="home-copy">
           <h1 id="museum-title">Musée<br />du <em>temps</em></h1>
           <p className="home-description">Au volant d’un tracteur, traversez les portails et découvrez ce qui a marqué chaque époque.</p>
-          <button type="button" className="start-button" onClick={() => setStarted(true)}>
+          <button type="button" className="start-button" onClick={demarrerVisite}>
             <span className="play-icon" aria-hidden="true" />
             Start
           </button>
