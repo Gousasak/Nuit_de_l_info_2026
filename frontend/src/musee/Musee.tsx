@@ -118,7 +118,12 @@ export default function Musee({ onExit }: { onExit: () => void }) {
       <section className="museum-story" ref={story} tabIndex={0} aria-labelledby="museum-epoch-title" aria-live="polite">
         <p className="museum-year">{epoque.year}{epoque.year > 2026 ? ' · Fiction' : ''}</p>
         <h1 id="museum-epoch-title">{epoque.title}</h1>
-        <p>{epoque.description}</p>
+        <p className="museum-description">{epoque.description}</p>
+        {epoque.year === 2019 && (
+          <a className="museum-room-link" href="#salle-2019">
+            Entrer dans la salle 2019 <span aria-hidden="true">→</span>
+          </a>
+        )}
       </section>
     </main>
   )

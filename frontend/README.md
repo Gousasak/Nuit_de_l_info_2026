@@ -1,75 +1,56 @@
-# React + TypeScript + Vite
+# Frontend — Musée du temps
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Application React 19 + TypeScript du musée (Vite).
 
-Currently, two official plugins are available:
+## Commandes
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+npm run dev          # http://localhost:5173
+npm run build        # tsc -b && vite build → dist/
+npm run build:embed  # bundle intégrable → dist-embed/
+npm run lint
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Structure
 
 ```
+src/
+  App.tsx                 accueil + routes #visite et #salle-2019
+  main.tsx
+  musee/
+    2006/ … 2046/         escales : Epoque.ts, Texte.ts, Tracteur.ts
+    2019/                 salle Ukraine — « Le Mur »
+      Epoque.ts
+      Texte.ts
+      Tracteur.ts
+      LeMur.tsx
+      le-mur.css          styles scopés sous .ukraine-2019
+      game/               moteur et composant du casse-brique
+      embed.tsx           entrée du bundle IIFE
+      embed.css
+      index.ts
+    epoques.ts            liste ordonnée des escales
+    cartes.ts / jeu.ts    labyrinthe
+    Musee.tsx             parcours du musée
+    Labyrinthe.tsx
+    Musee.css
+examples/embed.html       démonstration d'intégration
+vite.config.ts            build du site
+vite.embed.config.ts      build IIFE (React inclus)
+```
+
+## Routes
+
+- `/` — accueil du musée.
+- `#visite` — parcours du tracteur à travers les époques.
+- `#salle-2019` — salle interactive « Le Mur » (lien depuis l'escale 2019).
+
+## Conventions
+
+- Une année = un dossier `musee/<année>/` avec `Texte.ts` et `Tracteur.ts`, associés par
+  `Epoque.ts`.
+- Une salle interactive = un composant `export default` dans son dossier d'année.
+- Les styles d'une salle sont scopés sous sa classe racine (ici `.ukraine-2019`) pour que le
+  bundle embed ne touche pas au site hôte.
+- `npm run build:embed` produit une version autonome : voir `examples/embed.html`.

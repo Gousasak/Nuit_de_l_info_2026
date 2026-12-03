@@ -1,0 +1,18 @@
+/* Version intégrable : pas de fond plein écran, pas de marge héritée du musée. */
+
+.ukraine-2019.le-mur-embed {
+  min-height: 0;
+  background: transparent;
+}
+
+.ukraine-2019.le-mur-embed .game-shell {
+  margin-top: 0;
+}
+
+.ukraine-2019.le-mur-embed .codex {
+  margin-top: 22px;
+}
+
+.ukraine-2019.le-mur-embed .disclaimer {
+  margin-top: 18px;
+}

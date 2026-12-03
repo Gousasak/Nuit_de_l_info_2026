@@ -2,6 +2,7 @@ import epoque2006 from './2006/Epoque'
 import epoque2008 from './2008/Epoque'
 import epoque2011 from './2011/Epoque'
 import epoque2016 from './2016/Epoque'
+import epoque2019 from './2019/Epoque'
 import epoque2020 from './2020/Epoque'
 import epoque2025 from './2025/Epoque'
 import epoque2026 from './2026/Epoque'
@@ -15,6 +16,7 @@ export const epoques = [
   epoque2008,
   epoque2011,
   epoque2016,
+  epoque2019,
   epoque2020,
   epoque2025,
   epoque2026,

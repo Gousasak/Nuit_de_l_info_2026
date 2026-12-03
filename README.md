@@ -1,4 +1,11 @@
-# Nuit de l’Info 2026 · Musée du temps
+# Nuit de l'Info 2026 — Musée du temps
+
+Monorepo :
+
+- `frontend/` — application React 19 + TypeScript (Vite)
+- `backend/demo/` — API Spring Boot
+
+## Lancer le site
 
 Depuis la racine du dépôt, sur macOS ou Linux :
 
@@ -7,6 +14,82 @@ Depuis la racine du dépôt, sur macOS ou Linux :
 ./run
 ```
 
-Ouvrir l’URL affichée par Vite, habituellement `http://localhost:5173`. `Ctrl+C` arrête le serveur.
+Ouvrir l'URL affichée par Vite, habituellement `http://localhost:5173`. `Ctrl+C` arrête le serveur.
 
-`./install` prépare aussi les dépendances Spring avec le wrapper Maven du projet. Cette option demande le JDK 27, déclaré dans `backend/demo/pom.xml`. L’accueil tourne avec Vite et fonctionne sans le backend.
+`./install` prépare aussi les dépendances Spring avec le wrapper Maven du projet. Cette option
+demande le JDK 27, déclaré dans `backend/demo/pom.xml`. L'accueil tourne avec Vite et fonctionne
+sans le backend.
+
+Sur Windows, depuis `frontend/` :
+
+```powershell
+npm install
+npm run dev
+```
+
+## Salle 2019 · Ukraine — « Le Mur »
+
+Casse-brique interactif : 2019, sixième année de la guerre dans l'Est de l'Ukraine. Le mur n'est
+pas une frontière à défendre, c'est un empilement d'années et de noms à faire tomber. Sept
+capsules font remonter le siècle (Spoutnik, Gagarine, Tchernobyl, perestroïka, chute du mur de
+Berlin, Javelin, Starlink).
+
+Emplacement : `frontend/src/musee/2019/`
+
+```
+Epoque.ts        associe Texte et Tracteur (convention des autres années)
+Texte.ts         année, titre, description affichés dans le musée
+Tracteur.ts      configuration de l'escale dans le labyrinthe
+LeMur.tsx        page de la salle (export default)
+le-mur.css       styles de la page et du jeu, scopés sous .ukraine-2019
+game/            moteur, rendu, niveaux, bonus, sons, composant React
+embed.tsx        point d'entrée du bundle intégrable
+embed.css        ajustements propres à l'intégration
+index.ts         export de la salle
+```
+
+La salle est accessible depuis l'escale 2019 du musée (« Entrer dans la salle 2019 ») ou
+directement via `http://localhost:5173/#salle-2019`.
+
+## Structure du musée
+
+```
+frontend/src/musee/
+  2006/ … 2046/       une escale par année : Epoque.ts, Texte.ts, Tracteur.ts
+  2019/               salle interactive « Le Mur »
+  epoques.ts          liste ordonnée des escales
+  cartes.ts           plans du labyrinthe
+  jeu.ts              déplacements du tracteur
+  Musee.tsx           parcours du musée
+  Labyrinthe.tsx      rendu du labyrinthe
+  Musee.css
+```
+
+## Intégrer l'œuvre dans une page HTML existante
+
+```bash
+cd frontend
+npm run build:embed
+```
+
+Produit `frontend/dist-embed/le-mur.js` (React inclus, IIFE) et
+`frontend/dist-embed/le-mur.css`. Aucun outil ni CDN n'est requis côté site hôte :
+
+```html
+<link rel="stylesheet" href="/le-mur.css" />
+<script src="/le-mur.js"></script>
+
+<div data-le-mur></div>
+<!-- ou monter explicitement : -->
+<script>LeMur.mount('#game', { codex: true });</script>
+```
+
+Le CSS est scopé sous `.ukraine-2019` : le site hôte n'est pas repeint. Voir
+`frontend/examples/embed.html` pour une page de démonstration complète (isolation des styles,
+plusieurs instances, mobile).
+
+## Jouer
+
+- **Déplacer** : flèches `←` `→`, `A` / `D`, souris ou doigt.
+- **Lancer** : `Espace` ou un clic sur le plateau.
+- **Bonus** : sept capsules à attraper au fil des briques.

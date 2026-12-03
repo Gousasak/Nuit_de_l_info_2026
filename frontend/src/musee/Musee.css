@@ -161,7 +161,23 @@
 }
 
 .museum-story h1 { margin-block: 4px 8px; font-size: clamp(1.5rem, 3vw, 2.6rem); }
-.museum-story p:last-child { max-width: 75ch; color: var(--muted); line-height: 1.5; }
+.museum-description { max-width: 75ch; color: var(--muted); line-height: 1.5; }
+
+.museum-room-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid currentColor;
+  color: var(--amber);
+  font: 700 0.8rem/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.museum-room-link:hover { color: #fff5e8; }
 
 @media (prefers-reduced-motion: reduce) {
   .museum-transition { display: none; }

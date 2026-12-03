@@ -1,25 +1,35 @@
 import { useEffect, useState } from 'react'
 import Musee from './musee/Musee'
+import LeMur from './musee/2019'
 import { epoques } from './musee/epoques'
 import './App.css'
 
 const visiteHash = '#visite'
+const salleHash = '#salle-2019'
+
+type Vue = 'accueil' | 'visite' | 'salle'
+
+function vueDepuisHash(): Vue {
+  if (window.location.hash === visiteHash) return 'visite'
+  if (window.location.hash === salleHash) return 'salle'
+  return 'accueil'
+}
 
 function App() {
-  const [started, setStarted] = useState(() => window.location.hash === visiteHash)
+  const [vue, setVue] = useState<Vue>(vueDepuisHash)
 
   useEffect(() => {
-    function synchroniserVisite() {
-      setStarted(window.location.hash === visiteHash)
+    function synchroniserVue() {
+      setVue(vueDepuisHash())
     }
 
-    window.addEventListener('hashchange', synchroniserVisite)
-    return () => window.removeEventListener('hashchange', synchroniserVisite)
+    window.addEventListener('hashchange', synchroniserVue)
+    return () => window.removeEventListener('hashchange', synchroniserVue)
   }, [])
 
   function demarrerVisite() {
     window.history.pushState({ depuisAccueilMusee: true }, '', visiteHash)
-    setStarted(true)
+    setVue('visite')
   }
 
   function revenirAccueil() {
@@ -31,11 +41,19 @@ function App() {
     const accueil = new URL(window.location.href)
     accueil.hash = ''
     window.history.replaceState(null, '', accueil)
-    setStarted(false)
+    setVue('accueil')
   }
 
-  if (started) {
+  function revenirMusee() {
+    window.location.hash = visiteHash
+  }
+
+  if (vue === 'visite') {
     return <Musee onExit={revenirAccueil} />
+  }
+
+  if (vue === 'salle') {
+    return <LeMur onExit={revenirMusee} />
   }
 
   return (

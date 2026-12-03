@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Exemple d'intégration — Le Mur</title>
+    <style>
+      /* Styles volontairement différents du jeu : ils doivent rester intacts. */
+      body {
+        margin: 0;
+        background: #f4efe4;
+        color: #26221a;
+        font-family: Georgia, "Times New Roman", serif;
+      }
+      header,
+      main,
+      footer {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+      header {
+        padding-top: 40px;
+        padding-bottom: 18px;
+        border-bottom: 3px double #b9a67c;
+      }
+      header p {
+        margin: 0;
+        font-size: 12px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: #8a7752;
+      }
+      h1 {
+        margin: 10px 0 0;
+        font-size: 44px;
+        font-weight: 400;
+      }
+      main {
+        padding-top: 28px;
+        padding-bottom: 56px;
+      }
+      main > p {
+        max-width: 62ch;
+        line-height: 1.75;
+        font-size: 17px;
+      }
+      .btn {
+        display: inline-block;
+        padding: 8px 16px;
+        border: 1px solid #8a7752;
+        border-radius: 0;
+        background: #fffaf0;
+        color: #4a3d24;
+        font-family: Georgia, serif;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      footer {
+        padding-bottom: 40px;
+        font-size: 12px;
+        color: #8a7752;
+      }
+      .embed-slot {
+        margin: 34px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <p>Site hôte · Musée 2006 — 2046</p>
+      <h1>Salle 2019 — Ukraine</h1>
+    </header>
+
+    <main>
+      <p>
+        Cette page simule le site existant : fond crème, typographie serif, bouton maison.
+        Le jeu doit s'intégrer ici sans repeindre la page, sans toucher aux variables CSS du
+        site et sans nécessiter React côté hôte.
+      </p>
+
+      <p><button class="btn" type="button">Bouton du site hôte (doit rester crème)</button></p>
+
+      <div class="embed-slot">
+        <!-- C'est tout ce qu'il faut : un conteneur + les deux fichiers compilés. -->
+        <div data-le-mur></div>
+      </div>
+
+      <p>
+        Après le jeu, le contenu du site reprend normalement. Les styles du musée et ceux de
+        l'œuvre cohabitent.
+      </p>
+    </main>
+
+    <footer>Fin de la page hôte.</footer>
+
+    <link rel="stylesheet" href="../dist-embed/le-mur.css" />
+    <script src="../dist-embed/le-mur.js" defer></script>
+  </body>
+</html>

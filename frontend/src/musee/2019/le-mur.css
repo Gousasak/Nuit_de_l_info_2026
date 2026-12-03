@@ -1,0 +1,1109 @@
+/* Styles de la salle 2019 « Le Mur » — scopés sous .ukraine-2019. */
+.ukraine-2019 {
+  --bg: #04070e;
+  --panel: #0a1220;
+  --panel-2: #0e182b;
+  --ink: #e9eef9;
+  --muted: #93a4c0;
+  --dim: #63738f;
+  --gold: #ffd166;
+  --blue: #4c9dff;
+  --line: rgba(150, 180, 230, 0.14);
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --mono: "Cascadia Mono", Consolas, "SFMono-Regular", ui-monospace, monospace;
+  --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+.ukraine-2019 * {
+  box-sizing: border-box;
+}
+
+.ukraine-2019 {
+  color-scheme: dark;
+}
+
+.ukraine-2019 {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.ukraine-2019 button,
+.ukraine-2019 input {
+  font: inherit;
+}
+
+.ukraine-2019 ::selection {
+  background: rgba(255, 209, 102, 0.3);
+  color: #fff8e6;
+}
+
+.ukraine-2019 .aurora {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(900px 620px at 18% -12%, rgba(47, 111, 208, 0.2), transparent 62%),
+    radial-gradient(720px 520px at 92% 2%, rgba(255, 209, 102, 0.08), transparent 62%),
+    radial-gradient(1100px 800px at 50% 116%, rgba(47, 111, 208, 0.1), transparent 70%);
+}
+
+.ukraine-2019 .page {
+  position: relative;
+  z-index: 1;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 28px 56px;
+}
+
+/* ---------- barre du musée ---------- */
+
+.ukraine-2019 .museum-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.ukraine-2019 .museum-back {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+  background: rgba(255, 209, 102, 0.05);
+  border: 1px solid rgba(255, 209, 102, 0.28);
+  border-radius: 999px;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.ukraine-2019 .museum-back:hover {
+  background: rgba(255, 209, 102, 0.14);
+}
+
+.ukraine-2019 .museum-mark {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ukraine-2019 .museum-mark b {
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.ukraine-2019 .museum-crumb {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ukraine-2019 .museum-crumb i {
+  font-style: normal;
+  color: rgba(255, 209, 102, 0.6);
+  margin: 0 4px;
+}
+
+.ukraine-2019 .museum-tag {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+  border: 1px solid rgba(255, 209, 102, 0.32);
+  border-radius: 999px;
+  padding: 6px 12px;
+  background: rgba(255, 209, 102, 0.05);
+}
+
+/* ---------- en-tête de salle ---------- */
+
+.ukraine-2019 .room-head {
+  max-width: none;
+  margin: 56px 0 34px;
+}
+
+.ukraine-2019 .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #8fa0c0;
+}
+
+.ukraine-2019 .eyebrow::before {
+  content: "";
+  width: 36px;
+  height: 1px;
+  background: var(--gold);
+}
+
+.ukraine-2019 .room-head h1 {
+  margin: 18px 0 20px;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(64px, 12vw, 148px);
+  line-height: 0.84;
+  letter-spacing: -0.045em;
+  background: linear-gradient(178deg, #f8f3e7 4%, #cfd9ef 58%, #7188af 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.5));
+}
+
+.ukraine-2019 .lede {
+  max-width: none;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.7;
+  color: #a7b6d0;
+  text-wrap: pretty;
+}
+
+.ukraine-2019 .room-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 38px;
+  margin: 28px 0 0;
+}
+
+.ukraine-2019 .room-meta dt {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.ukraine-2019 .room-meta dd {
+  margin: 5px 0 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: #cfdcf2;
+}
+
+/* ---------- coque du jeu ---------- */
+
+.ukraine-2019 .game-shell {
+  position: relative;
+  margin-top: 44px;
+  padding: 14px;
+  border: 1px solid rgba(150, 180, 230, 0.16);
+  border-top-color: rgba(255, 209, 102, 0.3);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(16, 27, 48, 0.92), rgba(8, 14, 26, 0.97));
+  box-shadow:
+    0 50px 140px -50px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.ukraine-2019 .hud {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 18px;
+  padding: 6px 8px 14px;
+}
+
+.ukraine-2019 .hud-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ukraine-2019 .hud-cell--center {
+  align-items: center;
+  text-align: center;
+}
+
+.ukraine-2019 .hud-cell--right {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.ukraine-2019 .hud-label {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #7f90ad;
+  white-space: nowrap;
+}
+
+.ukraine-2019 .hud-score {
+  font-family: var(--mono);
+  font-size: 24px;
+  letter-spacing: 0.05em;
+  color: #f6f1e4;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.ukraine-2019 .hud-level {
+  font-family: var(--serif);
+  font-size: 20px;
+  color: var(--gold);
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.ukraine-2019 .hud-best {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  color: #6d7d98;
+  white-space: nowrap;
+}
+
+.ukraine-2019 .lives {
+  display: flex;
+  gap: 7px;
+  margin: 6px 0 2px;
+}
+
+.ukraine-2019 .life {
+  width: 10px;
+  height: 10px;
+  transform: rotate(45deg);
+  border: 1px solid rgba(255, 209, 102, 0.38);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ukraine-2019 .life.is-on {
+  background: var(--gold);
+  box-shadow: 0 0 10px rgba(255, 209, 102, 0.55);
+}
+
+/* ---------- bandeau des bonus ---------- */
+
+.ukraine-2019 .effects-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 44px;
+  padding: 9px 8px;
+  border-top: 1px solid rgba(150, 180, 230, 0.08);
+  border-bottom: 1px solid rgba(150, 180, 230, 0.08);
+}
+
+.ukraine-2019 .effects-empty {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  color: #6d7d98;
+}
+
+.ukraine-2019 .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border: 1px solid var(--chip, rgba(255, 255, 255, 0.2));
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.035);
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #dbe6fa;
+  animation: lemur-chip-in 0.2s ease both;
+}
+
+.ukraine-2019 .chip-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--chip, #fff);
+  box-shadow: 0 0 8px var(--chip, #fff);
+}
+
+.ukraine-2019 .chip b {
+  color: var(--chip, #fff);
+  font-weight: 600;
+}
+
+/* ---------- plateau ---------- */
+
+.ukraine-2019 .stage {
+  position: relative;
+  aspect-ratio: 900 / 620;
+  margin-top: 12px;
+  border: 1px solid rgba(150, 180, 230, 0.12);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #060b16;
+}
+
+.ukraine-2019 .stage-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.ukraine-2019 .stage-scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.035) 0,
+    rgba(255, 255, 255, 0.035) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  opacity: 0.42;
+  mix-blend-mode: soft-light;
+}
+
+.ukraine-2019 .combo-badge {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--gold);
+  text-shadow: 0 0 22px rgba(255, 209, 102, 0.65);
+  animation: lemur-pop 0.24s ease both;
+  pointer-events: none;
+}
+
+.ukraine-2019 .combo-badge small {
+  font-size: 8.5px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(255, 233, 183, 0.7);
+  font-weight: 400;
+}
+
+/* ---------- voiles et cartels ---------- */
+
+.ukraine-2019 .overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  padding: 26px;
+  background: radial-gradient(58% 62% at 50% 44%, rgba(8, 14, 26, 0.32), rgba(4, 8, 16, 0.88));
+  animation: lemur-fade-in 0.22s ease both;
+}
+
+.ukraine-2019 .overlay--levelclear {
+  background: radial-gradient(58% 62% at 50% 44%, rgba(8, 14, 26, 0.15), rgba(4, 8, 16, 0.72));
+}
+
+.ukraine-2019 .card {
+  width: min(520px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 30px;
+  text-align: center;
+  border: 1px solid rgba(255, 209, 102, 0.24);
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(15, 25, 44, 0.97), rgba(8, 14, 26, 0.99));
+  box-shadow: 0 34px 90px -22px rgba(0, 0, 0, 0.9);
+  animation: lemur-card-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.ukraine-2019 .card--menu {
+  width: min(600px, 100%);
+  border-color: rgba(255, 209, 102, 0.36);
+}
+
+.ukraine-2019 .card--slim {
+  width: min(470px, 100%);
+}
+
+.ukraine-2019 .card-kicker {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.ukraine-2019 .card h2 {
+  margin: 10px 0 12px;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(30px, 5vw, 44px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: #f4efe2;
+}
+
+.ukraine-2019 .card-sub {
+  margin: 0 0 14px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #9fb0cc;
+}
+
+.ukraine-2019 .card-text {
+  max-width: 46ch;
+  margin: 0 auto 20px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #a9b8d2;
+}
+
+.ukraine-2019 .mini-keys {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  color: #7f90ad;
+}
+
+.ukraine-2019 .loading-bar {
+  width: min(240px, 80%);
+  height: 3px;
+  margin: 20px auto 12px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.ukraine-2019 .loading-bar i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #ffe6a3, var(--gold));
+  transform-origin: left center;
+  animation: lemur-fill 2.1s linear forwards;
+}
+
+/* ---------- boutons ---------- */
+
+.ukraine-2019 .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 24px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+
+.ukraine-2019 .btn:focus-visible,
+.ukraine-2019 .link-btn:focus-visible,
+.ukraine-2019 summary:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.ukraine-2019 .btn--gold {
+  background: linear-gradient(180deg, #fff0bf, var(--gold) 58%, #e0a92c);
+  color: #241a05;
+  box-shadow: 0 10px 34px -12px rgba(255, 209, 102, 0.85);
+}
+
+.ukraine-2019 .btn--gold:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 16px 40px -12px rgba(255, 209, 102, 0.95);
+}
+
+.ukraine-2019 .btn--ghost {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(180, 200, 235, 0.22);
+  color: #cfdcf2;
+}
+
+.ukraine-2019 .btn--ghost:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(180, 200, 235, 0.4);
+}
+
+.ukraine-2019 .btn--small {
+  padding: 9px 15px;
+  font-size: 9.5px;
+}
+
+.ukraine-2019 .link-btn {
+  padding: 4px 0;
+  border: 0;
+  border-bottom: 1px dotted rgba(255, 209, 102, 0.5);
+  background: none;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  cursor: pointer;
+}
+
+/* ---------- pied du jeu ---------- */
+
+.ukraine-2019 .game-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 14px 8px 2px;
+}
+
+.ukraine-2019 .foot-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ukraine-2019 .foot-hint {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  color: #71829e;
+}
+
+.ukraine-2019 .foot-hint i {
+  display: inline-block;
+  width: 1px;
+  height: 11px;
+  margin: 0 4px;
+  background: rgba(150, 180, 230, 0.22);
+}
+
+.ukraine-2019 kbd {
+  display: inline-block;
+  padding: 2px 5px;
+  border: 1px solid rgba(180, 200, 235, 0.24);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.04);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  line-height: 1.2;
+  color: #c9d6ee;
+}
+
+/* ---------- cartel du musée ---------- */
+
+.ukraine-2019 .museum-label {
+  margin-top: 82px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+
+.ukraine-2019 .label-kicker {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.ukraine-2019 .museum-label h2 {
+  margin: 12px 0 24px;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(30px, 4vw, 42px);
+  letter-spacing: -0.02em;
+  color: #f1ecdf;
+}
+
+.ukraine-2019 .label-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  max-width: 980px;
+}
+
+.ukraine-2019 .label-columns p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.8;
+  color: #a4b4cf;
+}
+
+.ukraine-2019 .label-columns sup {
+  font-size: 0.7em;
+}
+
+/* ---------- mode d'emploi ---------- */
+
+.ukraine-2019 .howto {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 52px;
+}
+
+.ukraine-2019 .howto > div {
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(14, 24, 43, 0.7), rgba(8, 14, 26, 0.5));
+}
+
+.ukraine-2019 .howto-num {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--gold);
+}
+
+.ukraine-2019 .howto h3 {
+  margin: 10px 0 8px;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 22px;
+  color: #f1ecdf;
+}
+
+.ukraine-2019 .howto p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.68;
+  color: #93a4c0;
+}
+
+/* ---------- codex ---------- */
+
+.ukraine-2019 .codex {
+  margin-top: 44px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(10, 18, 32, 0.6);
+  overflow: hidden;
+}
+
+.ukraine-2019 .codex summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 22px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.ukraine-2019 .codex summary::-webkit-details-marker {
+  display: none;
+}
+
+.ukraine-2019 .codex-title {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #dbe6fa;
+}
+
+.ukraine-2019 .codex-count {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  color: #6d7d98;
+}
+
+.ukraine-2019 .codex-plus {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid rgba(255, 209, 102, 0.35);
+  border-radius: 50%;
+  font-family: var(--mono);
+  font-size: 15px;
+  line-height: 1;
+  color: var(--gold);
+  transition: transform 0.2s ease;
+}
+
+.ukraine-2019 .codex[open] .codex-plus {
+  transform: rotate(45deg);
+}
+
+.ukraine-2019 .codex-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1px;
+  border-top: 1px solid var(--line);
+  background: var(--line);
+}
+
+.ukraine-2019 .codex-item {
+  padding: 20px;
+  background: #0a1322;
+  box-shadow: inset 0 2px 0 var(--chip, var(--gold));
+}
+
+.ukraine-2019 .codex-year {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--gold);
+}
+
+.ukraine-2019 .codex-item h3 {
+  margin: 8px 0 0;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 21px;
+  color: #f1ecdf;
+}
+
+.ukraine-2019 .codex-item h3 span {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--mono);
+  font-size: 8.5px;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--chip, var(--gold));
+}
+
+.ukraine-2019 .codex-item p {
+  margin: 9px 0 0;
+  font-size: 12.5px;
+  line-height: 1.62;
+  color: #93a4c0;
+}
+
+.ukraine-2019 .disclaimer {
+  max-width: 720px;
+  margin: 26px 0 0;
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1.75;
+  color: #63738f;
+}
+
+/* ---------- pied de page ---------- */
+
+.ukraine-2019 .museum-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 70px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #5f6f8b;
+}
+
+/* ---------- accessibilité ---------- */
+
+.ukraine-2019 .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes lemur-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes lemur-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes lemur-chip-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes lemur-pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes lemur-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 860px) {
+  .ukraine-2019 .hud {
+    gap: 10px;
+  }
+
+  .ukraine-2019 .hud-level {
+    font-size: 17px;
+  }
+
+  .ukraine-2019 .label-columns {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .ukraine-2019 .howto {
+    grid-template-columns: 1fr;
+  }
+
+  .ukraine-2019 .museum-label {
+    margin-top: 60px;
+  }
+}
+
+@media (max-width: 620px) {
+  .ukraine-2019 .page {
+    padding: 0 16px 40px;
+  }
+
+  .ukraine-2019 .museum-tag {
+    display: none;
+  }
+
+  .ukraine-2019 .room-head {
+    margin-top: 40px;
+  }
+
+  .ukraine-2019 .room-head h1 {
+    font-size: clamp(58px, 19vw, 96px);
+  }
+
+  .ukraine-2019 .lede {
+    font-size: 15.5px;
+  }
+
+  .ukraine-2019 .room-meta {
+    gap: 22px;
+  }
+
+  .ukraine-2019 .game-shell {
+    padding: 8px;
+    border-radius: 14px;
+  }
+
+  .ukraine-2019 .hud {
+    grid-template-columns: 1fr 1fr;
+    padding: 8px 4px 12px;
+  }
+
+  .ukraine-2019 .hud-cell--center {
+    order: -1;
+    grid-column: 1 / -1;
+  }
+
+  .ukraine-2019 .hud-score {
+    font-size: 19px;
+  }
+
+  .ukraine-2019 .hud-level {
+    font-size: 16px;
+  }
+
+  .ukraine-2019 .hud-best {
+    display: none;
+  }
+
+  .ukraine-2019 .effects-strip {
+    min-height: 40px;
+    padding: 8px 4px;
+  }
+
+  .ukraine-2019 .overlay {
+    padding: 14px;
+  }
+
+  .ukraine-2019 .overlay--menu,
+  .ukraine-2019 .overlay--gameover,
+  .ukraine-2019 .overlay--victory {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    padding: 18px;
+    background: radial-gradient(
+      70% 58% at 50% 28%,
+      rgba(12, 22, 40, 0.72),
+      rgba(4, 8, 16, 0.97)
+    );
+    backdrop-filter: blur(10px);
+  }
+
+  .ukraine-2019 .overlay--menu .card,
+  .ukraine-2019 .overlay--gameover .card,
+  .ukraine-2019 .overlay--victory .card {
+    max-height: calc(100vh - 36px);
+    max-height: calc(100dvh - 36px);
+  }
+
+  .ukraine-2019 .overlay--paused {
+    padding: 10px;
+  }
+
+  .ukraine-2019 .overlay--paused .card {
+    padding: 16px 18px;
+  }
+
+  .ukraine-2019 .overlay--paused .card-text,
+  .ukraine-2019 .card--clear .card-text {
+    display: none;
+  }
+
+  .ukraine-2019 .overlay--paused .card h2,
+  .ukraine-2019 .card--clear .card h2 {
+    margin: 6px 0 12px;
+    font-size: 26px;
+  }
+
+  .ukraine-2019 .card--clear {
+    padding: 16px 18px;
+  }
+
+  .ukraine-2019 .card {
+    padding: 22px;
+    overscroll-behavior: contain;
+  }
+
+  .ukraine-2019 .card-text {
+    font-size: 13px;
+  }
+
+  .ukraine-2019 .mini-keys {
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ukraine-2019 .game-foot {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px 4px 2px;
+  }
+
+  .ukraine-2019 .foot-actions {
+    justify-content: space-between;
+  }
+
+  .ukraine-2019 .foot-hint {
+    display: none;
+  }
+
+  .ukraine-2019 .combo-badge {
+    top: 10px;
+    right: 14px;
+    font-size: 24px;
+  }
+
+  .ukraine-2019 .codex summary {
+    padding: 16px;
+    gap: 10px;
+  }
+
+  .ukraine-2019 .codex-count {
+    display: none;
+  }
+
+  .ukraine-2019 .museum-foot {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ukraine-2019 *,
+  .ukraine-2019 *::before,
+  .ukraine-2019 *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Intégration dans le musée : la salle garde son fond sans déborder du conteneur. */
+.ukraine-2019 {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  text-align: left;
+}
+
+.ukraine-2019 .aurora {
+  position: absolute;
+}
