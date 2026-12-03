@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { carte } from './cartes'
 import { epoques } from './epoques'
+import Labyrinthe from './Labyrinthe'
 import './Musee.css'
 
 import { avancer, directions, premiereCase, type Direction } from './jeu'
@@ -8,30 +9,60 @@ import { avancer, directions, premiereCase, type Direction } from './jeu'
 export default function Musee({ onExit }: { onExit: () => void }) {
   const [jeu, setJeu] = useState(() => premiereCase(0))
   const surface = useRef<HTMLDivElement>(null)
+  const touches = useRef(new Set<Direction>())
+  const story = useRef<HTMLElement>(null)
   const dateActive = useRef<HTMLLIElement>(null)
   const epoque = epoques[jeu.escale]
   const { cells, width } = carte(epoque.tracteur)
 
   useEffect(() => {
-    surface.current?.focus()
+    surface.current?.focus({ preventScroll: true })
+    const commandes = touches.current
+    const vider = () => commandes.clear()
+    let animation: number
+    let precedent = performance.now()
+
+    function animer(instant: number) {
+      const distance = Math.min(instant - precedent, 32) * .004
+      precedent = instant
+      const commande = [...commandes].at(-1)
+      if (commande && distance > 0) setJeu((actuel) => avancer(actuel, commande, distance))
+      animation = requestAnimationFrame(animer)
+    }
+
+    animation = requestAnimationFrame(animer)
+    window.addEventListener('blur', vider)
+    return () => {
+      cancelAnimationFrame(animation)
+      window.removeEventListener('blur', vider)
+      vider()
+    }
   }, [])
 
   useEffect(() => {
     dateActive.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    if (story.current) story.current.scrollTop = 0
   }, [jeu.escale])
 
-  function deplacer(direction: Direction) {
-    setJeu((actuel) => avancer(actuel, direction))
-  }
-
   return (
-    <main className="museum" onKeyDown={(event) => {
-      if (Object.hasOwn(directions, event.key)) {
-        event.preventDefault()
-        deplacer(event.key as Direction)
-      }
-    }}>
-      <section className="museum-game" aria-label="Jeu du Musée du temps">
+    <main className="museum">
+      <section
+        className="museum-game"
+        aria-label="Jeu du Musée du temps"
+        onKeyDown={(event) => {
+          if (!Object.hasOwn(directions, event.key)) return
+          event.preventDefault()
+          const touche = event.key as Direction
+          if (!event.repeat) {
+            touches.current.delete(touche)
+            touches.current.add(touche)
+          }
+        }}
+        onKeyUp={(event) => touches.current.delete(event.key as Direction)}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) touches.current.clear()
+        }}
+      >
         <header className="museum-header">
           <button type="button" className="back-button" onClick={onExit}>Accueil</button>
           <p>Musée du temps</p>
@@ -49,30 +80,37 @@ export default function Musee({ onExit }: { onExit: () => void }) {
           ))}
         </ol>
         <div className="museum-playfield" ref={surface} tabIndex={0} aria-label="Labyrinthe" aria-describedby="museum-controls">
-          <div className="museum-map" style={{ gridTemplateColumns: `repeat(${width}, 1fr)` }} aria-hidden="true">
-            {[...cells].map((cell, index) => (
-              <div className={cell === '#' ? 'museum-wall' : 'museum-path'} key={index}>
-                {cell === 'P' && <span className={jeu.termine ? 'museum-portal portal-finished' : 'museum-portal'} />}
-                {index === jeu.position && (
-                  <span className="museum-tractor" style={{ transform: `rotate(${jeu.angle}deg)` }}>
-                    <span />
-                  </span>
-                )}
-              </div>
-            ))}
-          </div>
+          <Labyrinthe cells={cells} width={width} jeu={jeu} heading={jeu.orientation} />
+          {(jeu.escale > 0 || jeu.termine) && (
+            <div className="museum-transition" key={jeu.termine ? 'fin' : jeu.escale} aria-hidden="true">
+              {jeu.termine ? 'Fin du voyage' : epoque.year}
+            </div>
+          )}
         </div>
         <div className="museum-controls">
           <p id="museum-controls">{jeu.termine ? 'Parcours terminé.' : 'Dirigez le tracteur avec les flèches et rejoignez le portail.'}</p>
           <div className="museum-pad" role="group" aria-label="Commandes du tracteur">
             {Object.entries(directions).map(([key, { label, symbol }]) => (
-              <button type="button" key={key} aria-label={label} onClick={() => deplacer(key as Direction)}>{symbol}</button>
+              <button
+                type="button"
+                key={key}
+                aria-label={label}
+                onPointerDown={(event) => {
+                  event.currentTarget.setPointerCapture(event.pointerId)
+                  touches.current.add(key as Direction)
+                }}
+                onPointerUp={() => touches.current.delete(key as Direction)}
+                onLostPointerCapture={() => touches.current.delete(key as Direction)}
+                onClick={(event) => {
+                  if (event.detail === 0) setJeu((actuel) => avancer(actuel, key as Direction, .25))
+                }}
+              >{symbol}</button>
             ))}
           </div>
           {jeu.termine && <button className="back-button" type="button" onClick={() => setJeu(premiereCase(0))}>Rejouer</button>}
         </div>
       </section>
-      <section className="museum-story" aria-labelledby="museum-epoch-title" aria-live="polite">
+      <section className="museum-story" ref={story} tabIndex={0} aria-labelledby="museum-epoch-title" aria-live="polite">
         <p className="museum-year">{epoque.year}{epoque.year > 2026 ? ' · Fiction' : ''}</p>
         <h1 id="museum-epoch-title">{epoque.title}</h1>
         <p>{epoque.description}</p>
