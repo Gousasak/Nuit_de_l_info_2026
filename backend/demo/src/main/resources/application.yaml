@@ -8,6 +8,19 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  session:
+    timeout: 30d
+    jdbc:
+      initialize-schema: never
 
 server:
   address: ${SERVER_ADDRESS:127.0.0.1}
+  servlet:
+    session:
+      tracking-modes: cookie
+      cookie:
+        name: MUSEE_SESSION
+        http-only: true
+        secure: ${SESSION_COOKIE_SECURE:true}
+        same-site: lax
+        max-age: 30d

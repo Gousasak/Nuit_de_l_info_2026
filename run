@@ -2,11 +2,135 @@
 set -euo pipefail
 
 root_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-cd -- "$root_dir/frontend"
+backend_dir="$root_dir/backend/demo"
+api_url="${MUSEE_API_URL:-http://127.0.0.1:8080}"
+api_url="${api_url%/}"
+mode=full
+backend_pid=
+frontend_pid=
 
-if [[ ! -x node_modules/.bin/vite ]]; then
+case "${1:-}" in
+  --frontend) mode=frontend; shift ;;
+  --backend-only) mode=backend; shift ;;
+esac
+
+if [[ "$mode" != backend && ! -x "$root_dir/frontend/node_modules/.bin/vite" ]]; then
   printf 'Installez les dépendances avec ./install --frontend.\n' >&2
   exit 1
 fi
 
-exec npm run dev -- --host localhost "$@"
+start_frontend() {
+  cd -- "$root_dir/frontend"
+  exec npm run dev -- --host localhost "$@"
+}
+
+if [[ "$mode" == frontend ]]; then
+  start_frontend "$@"
+fi
+
+backend_ready() {
+  local status
+  status=$(curl --silent --max-time 2 --output /dev/null --write-out '%{http_code}' "$api_url/api/v1/auth/session") &&
+    [[ "$status" == 401 ]]
+}
+
+reuse_frontend() {
+  local url page status
+  for url in http://127.0.0.1:5173 http://localhost:5173; do
+    page=$(curl --silent --fail --max-time 2 "$url/" || true)
+    [[ "$page" == *'<title>Musée du temps'* ]] || continue
+    status=$(curl --silent --max-time 2 --output /dev/null --write-out '%{http_code}' "$url/api/v1/auth/session" || true)
+    [[ "$status" == 401 ]] || continue
+    printf 'Le musée et la connexion sont déjà disponibles sur %s.\n' "$url"
+    if [[ -n "$backend_pid" ]]; then
+      wait "$backend_pid"
+    fi
+    return 0
+  done
+  return 1
+}
+
+start_backend() {
+  if ! command -v java >/dev/null 2>&1; then
+    printf 'Installez le JDK 27 pour démarrer Spring Boot.\n' >&2
+    exit 1
+  fi
+
+  cd -- "$backend_dir"
+  if [[ -z "${DB_URL:-}" ]]; then
+    if ! docker info >/dev/null 2>&1; then
+      printf 'Démarrez Docker Desktop ou renseignez DB_URL, DB_USER et DB_PASSWORD.\n' >&2
+      exit 1
+    fi
+    docker compose up -d --wait postgres || exit 1
+    export DB_URL="jdbc:postgresql://127.0.0.1:${POSTGRES_PORT:-5432}/musee"
+  fi
+
+  exec ./mvnw --no-transfer-progress spring-boot:run -Dspring-boot.run.profiles=local
+}
+
+cleanup() {
+  local pid
+  for pid in "$frontend_pid" "$backend_pid"; do
+    if [[ -n "$pid" ]]; then
+      kill "$pid" 2>/dev/null || true
+      wait "$pid" 2>/dev/null || true
+    fi
+  done
+}
+
+if ! backend_ready; then
+  if [[ "$api_url" != http://127.0.0.1:8080 ]]; then
+    printf 'Le backend configuré via MUSEE_API_URL ne répond pas (%s).\n' "$api_url" >&2
+    exit 1
+  fi
+  if [[ "$mode" == backend ]]; then
+    start_backend
+  fi
+
+  trap cleanup EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+  start_backend &
+  backend_pid=$!
+  deadline=$((SECONDS + 120))
+  until backend_ready; do
+    if ! kill -0 "$backend_pid" 2>/dev/null || (( SECONDS >= deadline )); then
+      printf 'Le service de connexion n’a pas démarré. Consultez le journal Spring ci-dessus.\n' >&2
+      exit 1
+    fi
+    sleep 1
+  done
+fi
+
+printf 'Service de connexion prêt sur %s.\n' "$api_url"
+if [[ "$mode" == backend ]]; then
+  exit 0
+fi
+
+if (( $# == 0 )) && reuse_frontend; then
+  exit 0
+fi
+
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+start_frontend "$@" &
+frontend_pid=$!
+if wait "$frontend_pid"; then
+  exit 0
+else
+  frontend_status=$?
+fi
+frontend_pid=
+
+if (( $# == 0 )); then
+  for attempt in 1 2 3 4 5; do
+    if reuse_frontend; then
+      exit 0
+    fi
+    sleep 1
+  done
+fi
+exit "$frontend_status"
