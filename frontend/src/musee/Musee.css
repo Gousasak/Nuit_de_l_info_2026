@@ -105,12 +105,9 @@
   min-height: 0;
 }
 
-.museum-ground { fill: #31374b; stroke: #70768d; stroke-width: 2; }
-.museum-wall-top { fill: #626989; stroke: #626989; stroke-width: .8; }
-.museum-wall-east { fill: #353d58; }
-.museum-wall-south { fill: #454c6b; }
+.museum-ground { fill: #252c40; }
+.museum-map-border { fill: none; stroke: #70768d; stroke-width: 1.5; }
 .museum-portal-glow { fill: #683caf; stroke: #c4a0ff; stroke-width: 2; filter: drop-shadow(0 0 7px #c193ff); }
-.museum-portal-core { fill: #c297ff; opacity: .8; }
 .portal-finished { fill: #ffe799; stroke: #fff3bb; filter: drop-shadow(0 0 12px #ffad52); }
 
 .museum-transition {
