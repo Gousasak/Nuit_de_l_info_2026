@@ -14,16 +14,25 @@ Depuis la racine du dépôt, sur macOS ou Linux :
 ./run
 ```
 
-Ouvrir l'URL affichée par Vite, habituellement `http://localhost:5173`. `Ctrl+C` arrête le serveur.
+Avec Docker démarré et le JDK 27 installé, `./run` lance PostgreSQL, Spring Boot puis Vite. Ouvrir l’URL affichée, habituellement `http://localhost:5173`. Si le musée est déjà ouvert avec Vite, `./run` démarre le backend et réutilise le front existant.
 
-`./install` prépare aussi les dépendances Spring avec le wrapper Maven du projet. Cette option
-demande le JDK 27, déclaré dans `backend/demo/pom.xml`. L'accueil tourne avec Vite et fonctionne
-sans le backend.
+`./run --backend-only` lance le backend seul. `./run --frontend` lance Vite seul pour travailler sur l’interface. `Ctrl+C` arrête les processus lancés dans ce terminal. Le conteneur PostgreSQL conserve les comptes dans son volume.
 
-Sur Windows, depuis `frontend/` :
+`./install` prépare aussi les dépendances Spring via le wrapper Maven du projet.
+
+Le [guide du backend](backend/demo/README.md) décrit le lancement de PostgreSQL, les migrations et les API du musée.
+
+Sur Windows, lancer PostgreSQL et Spring Boot depuis `backend/demo`, avec Docker démarré :
 
 ```powershell
-npm install
+docker compose up -d --wait postgres
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local"
+```
+
+Puis lancer Vite dans un autre terminal depuis `frontend/` :
+
+```powershell
+npm ci
 npm run dev
 ```
 

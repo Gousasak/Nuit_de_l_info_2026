@@ -1,0 +1,39 @@
+package com.example.demo.auth;
+
+import java.util.Optional;
+import java.util.UUID;
+
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Repository;
+
+@Repository
+class AccountRepository {
+    private final JdbcClient jdbc;
+
+    AccountRepository(JdbcClient jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    Optional<AccountCredentials> findByUsernameKey(String key) {
+        return jdbc.sql("SELECT username, password_hash FROM accounts WHERE username_key = :key")
+                .param("key", key)
+                .query(AccountCredentials.class)
+                .optional();
+    }
+
+    boolean insert(String username, String key, String passwordHash) {
+        return jdbc.sql("""
+                INSERT INTO accounts (id, username, username_key, password_hash)
+                VALUES (:id, :username, :key, :passwordHash)
+                ON CONFLICT (username_key) DO NOTHING
+                """)
+                .param("id", UUID.randomUUID())
+                .param("username", username)
+                .param("key", key)
+                .param("passwordHash", passwordHash)
+                .update() == 1;
+    }
+
+    record AccountCredentials(String username, String passwordHash) {
+    }
+}
