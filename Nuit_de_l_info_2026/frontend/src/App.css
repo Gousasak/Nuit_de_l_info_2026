@@ -1,0 +1,189 @@
+:root {
+  --amber: #ffb354;
+  --muted: #c3bec6;
+  --mono: ui-monospace, 'Courier New', monospace;
+}
+
+.home,
+.arrival-stage {
+  position: relative;
+  isolation: isolate;
+  background-color: #101523;
+  background-image:
+    linear-gradient(90deg, #090d19ee 0%, #090d1999 33%, transparent 69%),
+    url('./assets/portail.webp');
+  background-position: center 42%;
+  background-size: cover;
+}
+
+.home {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100svh;
+  padding-inline: clamp(24px, 5.5vw, 100px);
+}
+
+.home-header,
+.home-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font: 600 .875rem/1.3 var(--mono);
+  letter-spacing: .08em;
+}
+
+.home-header {
+  padding-block: 28px;
+  border-bottom: 1px solid #fff5e837;
+}
+
+.event {
+  display: flex;
+  align-items: center;
+  gap: .55em;
+  text-transform: uppercase;
+}
+
+.event-mark {
+  width: 15px;
+  height: 15px;
+  border: 2px solid var(--amber);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px #101523, inset 0 0 0 3px var(--amber);
+}
+
+.event-year { color: var(--amber); }
+
+.home-content {
+  display: grid;
+  align-items: center;
+  justify-items: start;
+  padding-block: clamp(48px, 9vh, 105px);
+}
+
+.home-copy h1,
+.arrival-heading h1 {
+  font-size: clamp(4rem, 9vw, 10rem);
+  font-weight: 900;
+  line-height: .85;
+  letter-spacing: -.085em;
+}
+
+.home-copy h1 em {
+  color: var(--amber);
+  font-style: normal;
+}
+
+.home-description {
+  max-width: 33ch;
+  margin-top: 30px;
+  color: #e2dce3;
+  font-size: clamp(1rem, 1.4vw, 1.25rem);
+  line-height: 1.55;
+}
+
+.start-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  min-width: 166px;
+  min-height: 54px;
+  margin-top: 30px;
+  padding: 14px 28px;
+  border: 1px solid #ffca83;
+  border-radius: 4px;
+  background: var(--amber);
+  box-shadow: 0 0 32px #ff9a4238;
+  color: #18100a;
+  font: 800 1rem/1 var(--mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.start-button:hover {
+  background: #ffd298;
+  box-shadow: 0 0 36px #ff9a426b;
+}
+
+.play-icon {
+  width: 0;
+  height: 0;
+  border-block: 6px solid transparent;
+  border-left: 9px solid currentColor;
+}
+
+.departure {
+  margin-top: 17px;
+  color: var(--muted);
+  font: .875rem/1.4 var(--mono);
+}
+
+.departure strong { color: #fff5e8; }
+
+.home-footer {
+  padding-block: 22px 27px;
+  background: linear-gradient(transparent, #090d1970);
+}
+
+.timeline {
+  flex: 1;
+  height: 10px;
+  background:
+    linear-gradient(#fff5e850, #fff5e850) center / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, #fff5e850 0 1px, transparent 1px 5%) center / 100% 7px no-repeat;
+}
+
+.arrival { min-height: 100svh; }
+
+.arrival-stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  min-height: 80svh;
+  padding: clamp(24px, 5.5vw, 100px);
+}
+
+.back-button {
+  padding: 10px 15px;
+  border: 1px solid #fff5e857;
+  border-radius: 4px;
+  background: #080c17d9;
+  color: #fff5e8;
+  cursor: pointer;
+}
+
+.back-button:hover { border-color: var(--amber); }
+.arrival-heading p { margin-bottom: 16px; font: 1rem/1.3 var(--mono); }
+.arrival-heading h1 { color: var(--amber); }
+.arrival-heading h1:focus { outline: none; }
+
+.arrival-description {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  min-height: 20svh;
+  padding: 24px clamp(24px, 5.5vw, 100px);
+  border-top: 1px solid #ffb35470;
+}
+
+.arrival-description p { color: var(--muted); line-height: 1.55; }
+
+@media (max-width: 640px) {
+  .home,
+  .arrival-stage {
+    background-image:
+      linear-gradient(0deg, #090d19 3%, #090d19da 29%, #090d1925 72%, #090d1980 100%),
+      url('./assets/portail.webp');
+    background-position: 78% center;
+  }
+
+  .home-header { padding-block: 20px; letter-spacing: 0; }
+  .home-content { align-items: end; padding-block: 156px 33px; }
+  .home-description { max-width: 30ch; margin-top: 22px; }
+  .start-button { margin-top: 22px; }
+}

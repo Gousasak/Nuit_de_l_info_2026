@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+cd -- "$root_dir/frontend"
+
+if [[ ! -x node_modules/.bin/vite ]]; then
+  printf 'Installez les dépendances avec ./install --frontend.\n' >&2
+  exit 1
+fi
+
+exec npm run dev -- --host localhost "$@"

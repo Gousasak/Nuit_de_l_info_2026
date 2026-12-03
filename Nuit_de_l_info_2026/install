@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+
+case "${1:-}" in
+  ''|--frontend) ;;
+  *) printf 'Usage : %s [--frontend]\n' "$0" >&2; exit 2 ;;
+esac
+
+if ! command -v npm >/dev/null 2>&1; then
+  printf 'Installez Node.js et npm avant de lancer ce script.\n' >&2
+  exit 1
+fi
+
+npm --prefix "$root_dir/frontend" ci
+
+if [[ ${1:-} != --frontend ]]; then
+  if ! command -v java >/dev/null 2>&1; then
+    printf 'Installez le JDK 27 pour préparer le backend Spring.\n' >&2
+    exit 1
+  fi
+  cd -- "$root_dir/backend/demo"
+  ./mvnw --batch-mode dependency:go-offline
+fi
