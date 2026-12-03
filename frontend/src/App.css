@@ -4,8 +4,7 @@
   --mono: ui-monospace, 'Courier New', monospace;
 }
 
-.home,
-.arrival-stage {
+.home {
   position: relative;
   isolation: isolate;
   background-color: #101523;
@@ -62,8 +61,7 @@
   padding-block: clamp(48px, 9vh, 105px);
 }
 
-.home-copy h1,
-.arrival-heading h1 {
+.home-copy h1 {
   font-size: clamp(4rem, 9vw, 10rem);
   font-weight: 900;
   line-height: .85;
@@ -137,17 +135,6 @@
     repeating-linear-gradient(90deg, #fff5e850 0 1px, transparent 1px 5%) center / 100% 7px no-repeat;
 }
 
-.arrival { min-height: 100svh; }
-
-.arrival-stage {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: flex-start;
-  min-height: 80svh;
-  padding: clamp(24px, 5.5vw, 100px);
-}
-
 .back-button {
   padding: 10px 15px;
   border: 1px solid #fff5e857;
@@ -158,24 +145,8 @@
 }
 
 .back-button:hover { border-color: var(--amber); }
-.arrival-heading p { margin-bottom: 16px; font: 1rem/1.3 var(--mono); }
-.arrival-heading h1 { color: var(--amber); }
-.arrival-heading h1:focus { outline: none; }
-
-.arrival-description {
-  display: grid;
-  align-content: center;
-  gap: 8px;
-  min-height: 20svh;
-  padding: 24px clamp(24px, 5.5vw, 100px);
-  border-top: 1px solid #ffb35470;
-}
-
-.arrival-description p { color: var(--muted); line-height: 1.55; }
-
 @media (max-width: 640px) {
-  .home,
-  .arrival-stage {
+  .home {
     background-image:
       linear-gradient(0deg, #090d19 3%, #090d19da 29%, #090d1925 72%, #090d1980 100%),
       url('./assets/portail.webp');

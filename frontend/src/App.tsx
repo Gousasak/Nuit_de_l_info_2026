@@ -1,12 +1,13 @@
 import { useState } from 'react'
-import Arrival from './musee/2008-2009/Arrival'
+import Musee from './musee/Musee'
+import { epoques } from './musee/epoques'
 import './App.css'
 
 function App() {
   const [started, setStarted] = useState(false)
 
   if (started) {
-    return <Arrival onExit={() => setStarted(false)} />
+    return <Musee onExit={() => setStarted(false)} />
   }
 
   return (
@@ -23,7 +24,7 @@ function App() {
             <span className="play-icon" aria-hidden="true" />
             Start
           </button>
-          <p className="departure">Première escale <strong>2008</strong></p>
+          <p className="departure">Première escale <strong>{epoques[0].year}</strong></p>
         </div>
       </section>
 

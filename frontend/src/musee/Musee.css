@@ -1,0 +1,203 @@
+.museum {
+  min-height: 100svh;
+  background: #080c17;
+}
+
+.museum-game {
+  display: grid;
+  align-content: space-between;
+  gap: 16px;
+  min-height: 80svh;
+  padding: clamp(16px, 3vw, 36px);
+  background: radial-gradient(ellipse at center, #202640, #0d111f 74%);
+}
+
+.museum-header,
+.museum-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.museum-header p,
+.museum-year {
+  color: var(--amber);
+  font: 700 1rem/1.3 var(--mono);
+}
+
+.museum-timeline {
+  display: flex;
+  overflow-x: auto;
+  margin: 0;
+  padding: 4px 0 10px;
+  list-style: none;
+  scrollbar-color: #67647c transparent;
+}
+
+.museum-timeline li {
+  position: relative;
+  flex: 1 0 3.8rem;
+  color: var(--muted);
+  text-align: center;
+  font: .875rem/1.4 var(--mono);
+}
+
+.museum-timeline li::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: currentColor;
+  opacity: .46;
+}
+
+.museum-timeline li:first-child::before { left: 50%; width: 50%; }
+.museum-timeline li:last-child::before { width: 50%; }
+.museum-timeline .visited { color: var(--amber); }
+
+.museum-timeline span {
+  position: relative;
+  display: block;
+}
+
+.museum-timeline span::before {
+  content: '';
+  display: block;
+  width: 12px;
+  height: 12px;
+  margin: 0 auto 6px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: #111525;
+}
+
+.museum-timeline [aria-current] { color: #fff5e8; font-weight: 800; }
+.museum-timeline [aria-current] span::before {
+  background: var(--amber);
+  box-shadow: 0 0 12px var(--amber);
+}
+
+.museum-playfield {
+  width: min(100%, 840px, 108svh);
+  justify-self: center;
+  border: 1px solid #6d627d;
+  border-radius: 5px;
+  padding: 4px;
+  background: #0e1420;
+}
+
+.museum-playfield:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+
+.museum-map {
+  display: grid;
+  gap: 1px;
+}
+
+.museum-wall,
+.museum-path {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 1;
+}
+
+.museum-wall {
+  background: linear-gradient(145deg, #343958, #252b44);
+  box-shadow: inset 0 1px #505371, inset 0 -2px #151b30;
+}
+
+.museum-path {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, #30304a, #25253a);
+}
+
+.museum-portal {
+  width: 69%;
+  aspect-ratio: 1;
+  border: 2px solid #e3c9ff;
+  border-radius: 50%;
+  background: conic-gradient(#4b2680, #9d57f5, #401663, #ce91ff, #4b2680);
+  box-shadow: 0 0 0 2px #8f59ca, 0 0 14px #b077ff;
+  animation: portal-glow 2.8s ease-in-out infinite alternate;
+}
+
+.portal-finished {
+  background: #fff3bb;
+  box-shadow: 0 0 18px 5px #ffad52;
+  animation: none;
+}
+
+@keyframes portal-glow {
+  to { box-shadow: 0 0 0 2px #9f6ad8, 0 0 22px 4px #b077ff; }
+}
+
+.museum-tractor {
+  position: absolute;
+  z-index: 1;
+  width: 80%;
+  height: 76%;
+}
+
+.museum-tractor::before,
+.museum-tractor::after {
+  content: '';
+  position: absolute;
+  border-radius: 3px;
+  background: linear-gradient(#9893a3 5%, #13131b 5% 29%, transparent 29% 71%, #13131b 71% 95%, #9893a3 95%);
+}
+
+.museum-tractor::before {
+  left: 0;
+  right: 59%;
+  inset-block: 0;
+}
+
+.museum-tractor::after {
+  right: 0;
+  left: 69%;
+  inset-block: 10%;
+}
+
+.museum-tractor span {
+  position: absolute;
+  inset: 20% 0 20% 3%;
+  border: 1px solid #622c16;
+  border-radius: 3px 6px 6px 3px;
+  background: linear-gradient(90deg, #ffae50 19%, #2b4862 20% 45%, #e37828 46% 92%, #fff3bb 93%);
+  box-shadow: 0 2px 3px #140d16;
+}
+
+.museum-controls p { color: #dad3e4; }
+.museum-pad { display: flex; gap: 6px; }
+
+.museum-pad button {
+  min-width: 42px;
+  min-height: 42px;
+  border: 1px solid #716785;
+  border-radius: 4px;
+  background: #222641;
+  color: #fff5e8;
+  cursor: pointer;
+}
+
+.museum-pad button:hover { border-color: var(--amber); }
+
+.museum-story {
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  min-height: 20svh;
+  padding: 20px clamp(16px, 3vw, 36px);
+  border-top: 1px solid #ffb35470;
+}
+
+.museum-story h1 { font-size: clamp(1.5rem, 3vw, 2.6rem); }
+.museum-story p:last-child { max-width: 75ch; color: var(--muted); line-height: 1.5; }
+
+@media (prefers-reduced-motion: reduce) {
+  .museum-portal { animation: none; }
+}
