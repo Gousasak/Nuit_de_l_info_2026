@@ -15,6 +15,7 @@ type Props = {
 
 function libelleDe(cible: PageId): string {
   if (cible === 'accueil') return "l'accueil"
+  if (cible === 'salle-2008') return 'la salle 2008'
   if (cible === 'salle-2019') return 'la salle 2019'
 
   const page = pages[cible]

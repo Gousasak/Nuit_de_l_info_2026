@@ -3,7 +3,7 @@ import { epoques } from './epoques'
 export const ANNEES = [2006, 2008, 2011, 2016, 2019, 2020, 2024, 2025, 2026, 2027, 2035, 2038, 2046] as const
 
 export type Annee = (typeof ANNEES)[number]
-export type PageId = 'accueil' | 'salle-2019' | 'salle-2024' | `${Annee}`
+export type PageId = 'accueil' | 'salle-2008' | 'salle-2019' | 'salle-2024' | `${Annee}`
 export type Sens = 'avant' | 'retour' | 'raccourci' | 'annexe' | 'fin'
 
 export type Portail = {
@@ -34,6 +34,7 @@ const portailsParAnnee: Record<Annee, Portail[]> = {
     { cible: '2011', sens: 'avant', x: 78, y: 29 },
     { cible: '2006', sens: 'retour', x: 60, y: 56 },
     { cible: 'accueil', sens: 'retour', x: 74, y: 76 },
+    { cible: 'salle-2008', sens: 'annexe', x: 90, y: 58 },
   ],
   2011: [
     { cible: '2016', sens: 'avant', x: 80, y: 33 },
@@ -115,6 +116,7 @@ function pageDepuisEpoque(annee: Annee): Page {
 
 export const pages: Record<string, Page> = {
   accueil: { titre: 'Accueil', portails: [] },
+  'salle-2008': { titre: 'Salle 2008', portails: [] },
   'salle-2019': { titre: 'Salle 2019', portails: [] },
   'salle-2024': { titre: 'Casino des échos', portails: [] },
 }

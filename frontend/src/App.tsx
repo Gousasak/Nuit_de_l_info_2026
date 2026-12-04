@@ -8,6 +8,7 @@ import type { Account, Mode } from './auth/api'
 import Musee from './musee/Musee'
 import EpoquePage from './musee/EpoquePage'
 import { ANNEES } from './musee/pages'
+import Casino2008 from './musee/2008'
 import LeMur from './musee/2019'
 import { premiereCase, type Checkpoint } from './musee/jeu'
 import Casino from './musee/2024/Casino'
@@ -16,13 +17,14 @@ import './App.css'
 
 const visiteHash = '#visite'
 const portailsHash = '#portails'
-type Salle = 'salle-2019' | 'salle-2024'
+type Salle = 'salle-2008' | 'salle-2019' | 'salle-2024'
 type Vue = 'accueil' | 'visite' | 'portails' | Salle
 type Acces = { mode: Mode; entrerApres: boolean }
 
 function vueDepuisHash(): Vue {
   if (window.location.hash === visiteHash) return 'visite'
   if (window.location.hash === portailsHash) return 'portails'
+  if (window.location.hash === '#salle-2008') return 'salle-2008'
   if (window.location.hash === '#salle-2019') return 'salle-2019'
   if (window.location.hash === '#salle-2024') return 'salle-2024'
   return 'accueil'
@@ -152,11 +154,9 @@ function App() {
       }} />
   )
 
+  if (vue === 'salle-2008') return <Casino2008 onExit={revenirMusee} />
   if (vue === 'salle-2024') return <Casino onExit={revenirMusee} />
-
-  if (vue === 'salle-2019') {
-    return <LeMur onExit={revenirMusee} />
-  }
+  if (vue === 'salle-2019') return <LeMur onExit={revenirMusee} />
 
   if ((vue === 'visite' || vue === 'portails') && compte) {
     const index = Math.max(0, epoques.findIndex(({ year }) => year === compte.year))
@@ -177,7 +177,7 @@ function App() {
         }}
         onActiver={(destination) => {
           if (destination === 'accueil') revenirAccueil(partie)
-          else if (destination === 'salle-2019' || destination === 'salle-2024') entrerSalle(partie, destination)
+          else if (destination === 'salle-2008' || destination === 'salle-2019' || destination === 'salle-2024') entrerSalle(partie, destination)
           else {
             const nouvelleEscale = epoques.findIndex(({ year }) => year === Number(destination))
             if (nouvelleEscale < 0 || nouvelleEscale === partie.jeu.escale) return

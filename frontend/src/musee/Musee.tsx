@@ -13,7 +13,7 @@ type Props = {
   onPortals: (partie: Checkpoint) => void
   avatar?: Avatar | null
   onExit: (partie: Checkpoint) => void
-  onRoomEnter: (partie: Checkpoint, salle: 'salle-2019' | 'salle-2024') => void
+  onRoomEnter: (partie: Checkpoint, salle: 'salle-2008' | 'salle-2019' | 'salle-2024') => void
   savedYear: number
   onProgress: (year: number) => Promise<void>
   initialGame: Checkpoint
@@ -105,7 +105,7 @@ export default function Musee({ onExit, onRoomEnter, initialGame, savedYear, onP
     return () => { visible = false }
   }, [anneeAtteinte, savedYear, onProgress, retry])
 
-  const salle = epoque.year === 2019 ? 'salle-2019' : epoque.year === 2024 ? 'salle-2024' : null
+  const salle = epoque.year === 2008 ? 'salle-2008' : epoque.year === 2019 ? 'salle-2019' : epoque.year === 2024 ? 'salle-2024' : null
 
   return (
     <main className="museum">
