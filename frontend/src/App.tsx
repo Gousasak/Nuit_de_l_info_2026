@@ -6,6 +6,8 @@ import { readAvatar, type Avatar } from './avatar/api'
 import { authUnavailable, logout, readSession, saveProgress } from './auth/api'
 import type { Account, Mode } from './auth/api'
 import Musee from './musee/Musee'
+import EpoquePage from './musee/EpoquePage'
+import { ANNEES } from './musee/pages'
 import LeMur from './musee/2019'
 import { premiereCase, type Checkpoint } from './musee/jeu'
 import Casino from './musee/2024/Casino'
@@ -13,12 +15,14 @@ import { epoques } from './musee/epoques'
 import './App.css'
 
 const visiteHash = '#visite'
+const portailsHash = '#portails'
 type Salle = 'salle-2019' | 'salle-2024'
-type Vue = 'accueil' | 'visite' | Salle
+type Vue = 'accueil' | 'visite' | 'portails' | Salle
 type Acces = { mode: Mode; entrerApres: boolean }
 
 function vueDepuisHash(): Vue {
   if (window.location.hash === visiteHash) return 'visite'
+  if (window.location.hash === portailsHash) return 'portails'
   if (window.location.hash === '#salle-2019') return 'salle-2019'
   if (window.location.hash === '#salle-2024') return 'salle-2024'
   return 'accueil'
@@ -154,15 +158,47 @@ function App() {
     return <LeMur onExit={revenirMusee} />
   }
 
-  if (vue === 'visite' && compte) {
+  if ((vue === 'visite' || vue === 'portails') && compte) {
     const index = Math.max(0, epoques.findIndex(({ year }) => year === compte.year))
+    const partie = checkpoint ?? { jeu: premiereCase(index), anneeAtteinte: epoques[index].year }
+    const savedYear = compte.year ?? epoques[0].year
+
+    if (vue === 'portails') {
+      const annee = ANNEES.find((year) => year === epoques[partie.jeu.escale].year) ?? ANNEES[0]
+      return <EpoquePage annee={annee} anneeAtteinte={Math.max(partie.anneeAtteinte, savedYear)}
+        savedYear={savedYear} onProgress={sauvegarder}
+        onSortie={() => revenirAccueil(partie)}
+        onRetour={() => {
+          if (window.history.state?.depuisTracteur) window.history.back()
+          else {
+            window.history.replaceState(null, '', visiteHash)
+            setVue('visite')
+          }
+        }}
+        onActiver={(destination) => {
+          if (destination === 'accueil') revenirAccueil(partie)
+          else if (destination === 'salle-2019' || destination === 'salle-2024') entrerSalle(partie, destination)
+          else {
+            const nouvelleEscale = epoques.findIndex(({ year }) => year === Number(destination))
+            if (nouvelleEscale < 0 || nouvelleEscale === partie.jeu.escale) return
+            setCheckpoint({
+              jeu: premiereCase(nouvelleEscale),
+              anneeAtteinte: Math.max(partie.anneeAtteinte, epoques[nouvelleEscale].year),
+            })
+          }
+        }} />
+    }
+
     return <><Musee onExit={revenirAccueil} onRoomEnter={entrerSalle} onSettings={() => setSettings(true)}
-      avatar={avatar}
-      initialGame={checkpoint ?? { jeu: premiereCase(index), anneeAtteinte: epoques[index].year }}
-      savedYear={compte.year ?? epoques[0].year} onProgress={sauvegarder} />{settingsDialog}</>
+      onPortals={(actuelle) => {
+        setCheckpoint(actuelle)
+        window.history.pushState({ depuisTracteur: true }, '', portailsHash)
+        setVue('portails')
+      }}
+      avatar={avatar} initialGame={partie} savedYear={savedYear} onProgress={sauvegarder} />{settingsDialog}</>
   }
 
-  const dialogue: Acces | null = acces ?? (vue === 'visite' && compte === null
+  const dialogue: Acces | null = acces ?? ((vue === 'visite' || vue === 'portails') && compte === null
     ? { mode: 'register', entrerApres: true }
     : null)
 
@@ -211,13 +247,13 @@ function App() {
           initialMode={dialogue.mode}
           onClose={() => {
             setAcces(null)
-            if (vue === 'visite') revenirAccueil()
+            if (vue === 'visite' || vue === 'portails') revenirAccueil()
           }}
           onSuccess={(account) => {
             setCompte(account)
             setAcces(null)
             setNotice('')
-            if (dialogue.entrerApres) ouvrirVisite()
+            if (dialogue.entrerApres && vue !== 'portails') ouvrirVisite()
           }}
         />
       )}

@@ -10,6 +10,7 @@ import { avancer, directions, premiereCase, type Direction, type Checkpoint } fr
 
 type Props = {
   onSettings: () => void
+  onPortals: (partie: Checkpoint) => void
   avatar?: Avatar | null
   onExit: (partie: Checkpoint) => void
   onRoomEnter: (partie: Checkpoint, salle: 'salle-2019' | 'salle-2024') => void
@@ -18,7 +19,7 @@ type Props = {
   initialGame: Checkpoint
 }
 
-export default function Musee({ onExit, onRoomEnter, initialGame, savedYear, onProgress, onSettings, avatar }: Props) {
+export default function Musee({ onExit, onRoomEnter, initialGame, savedYear, onProgress, onSettings, onPortals, avatar }: Props) {
   const [partie, setPartie] = useState(initialGame)
   const { jeu, anneeAtteinte } = partie
   const anneeDebloquee = Math.max(anneeAtteinte, savedYear)
@@ -112,6 +113,7 @@ export default function Musee({ onExit, onRoomEnter, initialGame, savedYear, onP
         <header className="museum-header">
           <button type="button" className="back-button" onClick={() => onExit(partie)}>Accueil</button>
           <div className="museum-account">
+            <button type="button" className="back-button" onClick={() => onPortals(partie)}>Parcours des portails</button>
             {avatar && <p className="player-badge"><Portrait avatar={avatar} />{avatar.name}</p>}
             <button type="button" className="back-button" onClick={() => {
               touches.current.clear()

@@ -64,6 +64,16 @@ test('inscription, portails, retour de salle et reprise après rechargement', as
   await expect.poll(async () => (await (await page.request.get('/api/v1/auth/session')).json()).year).toBe(2019)
   await page.reload()
   await expect(anneeActive).toHaveText('2019')
+
+  await page.getByRole('button', { name: 'Parcours des portails' }).click()
+  const activePortails = page.locator('.epoque-frise [aria-current="step"]')
+  await expect(activePortails).toHaveText('2019')
+  await expect(page.getByRole('button', { name: '2020', exact: true })).toBeDisabled()
+  await page.getByRole('button', { name: /Portail vers 2020/ }).click()
+  await expect(activePortails).toHaveText('2020')
+  await page.getByRole('button', { name: 'Reprendre le tracteur' }).click()
+  await expect(anneeActive).toHaveText('2020')
+  await expect.poll(async () => (await (await page.request.get('/api/v1/auth/session')).json()).year).toBe(2020)
 })
 
 test('le casino lance un tirage de jetons fictifs', async ({ page }) => {

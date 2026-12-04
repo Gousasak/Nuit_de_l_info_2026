@@ -107,4 +107,6 @@ plusieurs instances, mobile).
 
 La dernière escale atteinte est enregistrée par compte. Une nouvelle visite reprend au départ de cette escale. Le casino de 2024 utilise uniquement des jetons fictifs et conserve son solde le temps de la partie.
 
+Dans le labyrinthe, **Parcours des portails** ouvre les salles de Leo. Les portails mènent aux autres escales et aux salles annexes. **Reprendre le tracteur** revient au labyrinthe avec la même progression.
+
 GitHub Actions lance les builds du front et du bundle « Le Mur », le lint, les tests PostgreSQL et les tests Playwright sur les PR. Pour lancer Playwright localement, démarrer une base PostgreSQL de test, puis exécuter `npm run build`, `npx playwright install chromium` et `npx playwright test` depuis `frontend/`. Playwright démarre Spring Boot et Vite sur des ports réservés au test. Le test crée un compte dans la base utilisée. Les variables `DB_URL`, `DB_USER` et `DB_PASSWORD` permettent de pointer vers une base dédiée.
