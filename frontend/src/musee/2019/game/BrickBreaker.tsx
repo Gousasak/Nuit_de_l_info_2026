@@ -57,7 +57,8 @@ function initialHud() {
 const pad = (value) => String(Math.max(0, Math.round(value))).padStart(6, '0');
 
 export default function BrickBreaker() {
-  const canvasRef = useRef(null);
+  const shellRef = useRef<HTMLElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const gameRef = useRef(null);
   const mutedRef = useRef(false);
   const [hud, setHud] = useState(initialHud);
@@ -111,7 +112,8 @@ export default function BrickBreaker() {
         target.isContentEditable);
 
     const onKeyDown = (event) => {
-      if (isEditable(event.target)) return;
+      if (event.altKey || event.ctrlKey || event.metaKey || !shellRef.current?.contains(event.target)) return;
+      if (isEditable(event.target) || (event.code === 'Space' && event.target instanceof HTMLButtonElement)) return;
       if (event.repeat) return;
 
       switch (event.code) {
@@ -158,6 +160,7 @@ export default function BrickBreaker() {
     };
 
     const onPointerDown = (event) => {
+      canvas.focus({ preventScroll: true });
       resumeAudio();
       const rect = canvas.getBoundingClientRect();
       setPointer(game, ((event.clientX - rect.left) / rect.width) * W);
@@ -206,9 +209,10 @@ export default function BrickBreaker() {
     const startsRun =
       game.status === 'menu' || game.status === 'gameover' || game.status === 'victory';
     launchOrStart(game);
+    canvasRef.current?.focus({ preventScroll: true });
     if (startsRun && window.matchMedia('(max-width: 620px)').matches) {
       requestAnimationFrame(() => {
-        document.querySelector('.game-shell')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        shellRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     }
   };
@@ -235,7 +239,7 @@ export default function BrickBreaker() {
   const inGame = hud.status === 'playing' || hud.status === 'paused' || hud.status === 'levelclear';
 
   return (
-    <section className="game-shell" aria-label="Casse-brique : Le Mur">
+    <section ref={shellRef} className="game-shell" aria-label="Casse-brique : Le Mur">
       <div className="hud">
         <div className="hud-cell">
           <span className="hud-label">Score</span>
@@ -283,6 +287,7 @@ export default function BrickBreaker() {
       <div className="stage">
         <canvas
           ref={canvasRef}
+          tabIndex={0}
           className="stage-canvas"
           role="application"
           aria-label="Zone de jeu. Déplacez la raquette avec les flèches ou la souris, lancez la balle avec Espace."

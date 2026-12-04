@@ -4,10 +4,16 @@ import { epoques } from './epoques'
 import Labyrinthe from './Labyrinthe'
 import './Musee.css'
 
-import { avancer, directions, premiereCase, type Direction } from './jeu'
+import { avancer, directions, premiereCase, type Direction, type Jeu } from './jeu'
 
-export default function Musee({ onExit }: { onExit: () => void }) {
-  const [jeu, setJeu] = useState(() => premiereCase(0))
+type Props = {
+  onExit: () => void
+  onRoomEnter: (jeu: Jeu) => void
+  initialGame?: Jeu
+}
+
+export default function Musee({ onExit, onRoomEnter, initialGame }: Props) {
+  const [jeu, setJeu] = useState(() => initialGame ?? premiereCase(0))
   const surface = useRef<HTMLDivElement>(null)
   const touches = useRef(new Set<Direction>())
   const story = useRef<HTMLElement>(null)
@@ -120,7 +126,11 @@ export default function Musee({ onExit }: { onExit: () => void }) {
         <h1 id="museum-epoch-title">{epoque.title}</h1>
         <p className="museum-description">{epoque.description}</p>
         {epoque.year === 2019 && (
-          <a className="museum-room-link" href="#salle-2019">
+          <a className="museum-room-link" href="#salle-2019" onClick={(event) => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+            event.preventDefault()
+            onRoomEnter(jeu)
+          }}>
             Entrer dans la salle 2019 <span aria-hidden="true">→</span>
           </a>
         )}

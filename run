@@ -21,7 +21,7 @@ fi
 
 start_frontend() {
   cd -- "$root_dir/frontend"
-  exec npm run dev -- --host localhost "$@"
+  exec ./node_modules/.bin/vite --host localhost "$@"
 }
 
 if [[ "$mode" == frontend ]]; then
@@ -42,9 +42,6 @@ reuse_frontend() {
     status=$(curl --silent --max-time 2 --output /dev/null --write-out '%{http_code}' "$url/api/v1/auth/session" || true)
     [[ "$status" == 401 ]] || continue
     printf 'Le musée et la connexion sont déjà disponibles sur %s.\n' "$url"
-    if [[ -n "$backend_pid" ]]; then
-      wait "$backend_pid"
-    fi
     return 0
   done
   return 1
@@ -109,6 +106,7 @@ if [[ "$mode" == backend ]]; then
 fi
 
 if (( $# == 0 )) && reuse_frontend; then
+  if [[ -n "$backend_pid" ]]; then wait "$backend_pid"; fi
   exit 0
 fi
 
@@ -128,6 +126,7 @@ frontend_pid=
 if (( $# == 0 )); then
   for attempt in 1 2 3 4 5; do
     if reuse_frontend; then
+      if [[ -n "$backend_pid" ]]; then wait "$backend_pid"; fi
       exit 0
     fi
     sleep 1

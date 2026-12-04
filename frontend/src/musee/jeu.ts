@@ -12,7 +12,7 @@ export type Direction = keyof typeof directions
 
 const plans = epoques.map(({ tracteur }) => carte(tracteur))
 
-type Jeu = {
+export type Jeu = {
   escale: number
   position: number
   progression: number

@@ -4,6 +4,7 @@ import { authUnavailable, logout, readSession } from './auth/api'
 import type { Account, Mode } from './auth/api'
 import Musee from './musee/Musee'
 import LeMur from './musee/2019'
+import type { Jeu } from './musee/jeu'
 import { epoques } from './musee/epoques'
 import './App.css'
 
@@ -24,6 +25,7 @@ function App() {
   const [compte, setCompte] = useState<Account | null | undefined>(undefined)
   const [acces, setAcces] = useState<Acces | null>(null)
   const [deconnexion, setDeconnexion] = useState(false)
+  const [checkpoint, setCheckpoint] = useState<Jeu>()
   const [notice, setNotice] = useState('')
 
   useEffect(() => {
@@ -56,6 +58,7 @@ function App() {
   }
 
   function demarrerVisite() {
+    setCheckpoint(undefined)
     if (compte) ouvrirVisite()
     else setAcces({ mode: 'register', entrerApres: true })
   }
@@ -78,6 +81,7 @@ function App() {
     try {
       await logout()
       setCompte(null)
+      setCheckpoint(undefined)
     } catch {
       setNotice('La déconnexion a échoué. Réessayez.')
     } finally {
@@ -85,7 +89,17 @@ function App() {
     }
   }
 
+  function entrerSalle(jeu: Jeu) {
+    setCheckpoint(jeu)
+    window.history.pushState({ depuisVisiteMusee: true }, '', salleHash)
+    setVue('salle')
+  }
+
   function revenirMusee() {
+    if (window.history.state?.depuisVisiteMusee) {
+      window.history.back()
+      return
+    }
     window.location.hash = visiteHash
   }
 
@@ -94,7 +108,7 @@ function App() {
   }
 
   if (vue === 'visite' && compte) {
-    return <Musee onExit={revenirAccueil} />
+    return <Musee onExit={revenirAccueil} onRoomEnter={entrerSalle} initialGame={checkpoint} />
   }
 
   const dialogue: Acces | null = acces ?? (vue === 'visite' && compte === null
