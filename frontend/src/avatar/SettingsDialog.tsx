@@ -7,6 +7,7 @@ import AvatarEditor from './AvatarEditor'
 type Props = {
   username: string
   administrator?: boolean
+  initialTab?: 'avatar' | 'closure'
   timeline?: AccountTimeline
   onTimelineChange: (timeline: AccountTimeline) => void
   avatar: Avatar | null | undefined
@@ -17,10 +18,10 @@ type Props = {
   onPasswordChanged: () => void
 }
 
-export default function SettingsDialog({ username, administrator, timeline, onTimelineChange, avatar, loadFailed, onRetry, onClose, onSave, onPasswordChanged }: Props) {
+export default function SettingsDialog({ username, administrator, initialTab = 'avatar', timeline, onTimelineChange, avatar, loadFailed, onRetry, onClose, onSave, onPasswordChanged }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const request = useRef<AbortController | null>(null)
-  const [tab, setTab] = useState<'avatar' | 'password' | 'closure' | 'review'>('avatar')
+  const [tab, setTab] = useState<'avatar' | 'password' | 'closure' | 'review'>(initialTab)
   const [draft, setDraft] = useState<Avatar>()
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
@@ -89,9 +90,8 @@ export default function SettingsDialog({ username, administrator, timeline, onTi
         <div className="auth-modes" role="group" aria-label="Paramètres">
           <button type="button" aria-pressed={tab === 'avatar'} disabled={pending} onClick={() => selectTab('avatar')}>Personnage</button>
           <button type="button" aria-pressed={tab === 'password'} disabled={pending} onClick={() => selectTab('password')}>Mot de passe</button>
-          {administrator
-            ? <button type="button" aria-pressed={tab === 'review'} disabled={pending} onClick={() => selectTab('review')}>Demandes</button>
-            : <button type="button" aria-pressed={tab === 'closure'} disabled={pending} onClick={() => selectTab('closure')}>Fermeture</button>}
+          {administrator && <button type="button" aria-pressed={tab === 'review'} disabled={pending} onClick={() => selectTab('review')}>Demandes</button>}
+          <button type="button" aria-pressed={tab === 'closure'} disabled={pending} onClick={() => selectTab('closure')}>Fermeture</button>
         </div>
         <h2 id="settings-title">{tab === 'review' ? 'Gérer les demandes' : tab === 'closure' ? 'Fermer mon compte' : tab === 'password' ? 'Modifier le mot de passe' : avatar ? 'Modifier mon personnage' : 'Créer mon personnage'}</h2>
 

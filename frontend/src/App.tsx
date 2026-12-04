@@ -21,14 +21,15 @@ import Shop from './economy/Shop'
 import './App.css'
 
 type ModeJeu = 'visite' | 'libre'
-type Vue = 'accueil' | 'start' | 'demo' | 'mini-jeux' | 'resume' | 'boutique' | ModeJeu | Salle | `mini-jeux/${string}`
+type Vue = 'accueil' | 'start' | 'demo' | 'rgpd' | 'mini-jeux' | 'resume' | 'boutique' | ModeJeu | Salle | `mini-jeux/${string}`
 type Acces = { mode: Mode; entrerApres: boolean }
 
 function vueDepuisHash(): Vue {
   const destination = window.location.hash.slice(1)
   if (destination === 'portails') return 'visite'
   if (destination === 'visite' || destination === 'libre' || destination === 'start' ||
-      destination === 'mini-jeux' || destination === 'resume' || destination === 'boutique' || destination === 'demo') return destination
+      destination === 'mini-jeux' || destination === 'resume' || destination === 'boutique' ||
+      destination === 'demo' || destination === 'rgpd') return destination
   const miniJeu = miniJeux.find(({ id }) => destination === `mini-jeux/${id}`)
   if (miniJeu) return `mini-jeux/${miniJeu.id}`
   return estSalle(destination) ? destination : 'accueil'
@@ -53,7 +54,7 @@ function App() {
   const [walletRetry, setWalletRetry] = useState(0)
   const [avatarError, setAvatarError] = useState(false)
   const [avatarRetry, setAvatarRetry] = useState(0)
-  const [settings, setSettings] = useState(false)
+  const [settings, setSettings] = useState<boolean | 'closure'>(false)
   const [notice, setNotice] = useState('')
   const [dismissedReminder, setDismissedReminder] = useState<string>()
   const [reset, setReset] = useState(false)
@@ -272,6 +273,7 @@ function App() {
 
   const settingsDialog = settings && compte && (
     <SettingsDialog username={compte.username} administrator={compte.administrator} timeline={compte.timeline}
+      initialTab={settings === 'closure' ? 'closure' : 'avatar'}
       onTimelineChange={(timeline) => setCompte((current) => current && { ...current, timeline })}
       avatar={avatar} loadFailed={avatarError}
       onRetry={() => { setAvatarError(false); setAvatarRetry((value) => value + 1) }}
@@ -349,6 +351,7 @@ function App() {
               <div className="home-account-name player-badge">{personnage && <Portrait avatar={personnage} />}{personnage?.name ?? compte.username}</div>
               {wallet && vue !== 'boutique' && <span className="wallet-balance" aria-label="Solde">{leoMoney(wallet.balance)}</span>}
               <button type="button" disabled={resetting} onClick={() => setSettings(true)}>Paramètres</button>
+              <button type="button" disabled={resetting} onClick={() => setSettings('closure')}>Fermeture du compte</button>
               <button type="button" disabled={deconnexion || resetting} onClick={seDeconnecter}>Déconnexion</button>
             </>
           ) : (
@@ -373,6 +376,29 @@ function App() {
             </button>
           </div>
           {compte && <button type="button" className="back-button reset-button" disabled={deconnexion || resetting} onClick={() => setReset(true)}>Réinitialiser le mode Histoire</button>}
+        </MenuPage>
+      ) : vue === 'rgpd' ? (
+        <MenuPage key={vue} titre="RGPD · Données personnelles" onBack={revenirAccueil}>
+          <div className="museum-summary">
+            <section>
+              <h2>Données utilisées</h2>
+              <p>Le musée utilise ton pseudo, l’empreinte de ton mot de passe et ta session pour gérer l’accès. Il conserve ton avatar, ta progression et ton solde LeoMoney pour reprendre la partie. Les administrateurs examinent les demandes de compte.</p>
+            </section>
+            <section>
+              <h2>Fermeture et conservation</h2>
+              <p>Choisis une échéance modifiable ou annulable. Le musée affiche un rappel dans l’application environ 24 heures avant la fermeture.</p>
+              <ul>
+                <li><strong>Standard.</strong> Le compte est supprimé à la fermeture.</li>
+                <li><strong>Longue.</strong> Tu peux te reconnecter pendant 30 jours pour télécharger ton profil et ta progression. Les données sont ensuite supprimées.</li>
+              </ul>
+              {compte && <button className="back-button" type="button" onClick={() => setSettings('closure')}>Programmer ou modifier ma fermeture</button>}
+            </section>
+            <section>
+              <h2>Tes droits</h2>
+              <p>Tu peux demander l’accès à tes données, leur rectification, leur effacement ou la limitation de leur traitement. Selon le traitement, tu peux aussi exercer les droits d’opposition et de portabilité. Tu peux adresser une réclamation à la CNIL.</p>
+              <p><a className="demo-entry" href="https://www.cnil.fr/fr/passer-laction/les-droits-des-personnes-sur-leurs-donnees">Lire le guide des droits de la CNIL</a></p>
+            </section>
+          </div>
         </MenuPage>
       ) : vue === 'demo' ? (
         <MenuPage key={vue} titre="Démo express" onBack={revenirAccueil}>
@@ -420,7 +446,7 @@ function App() {
               <button type="button" className="back-button" onClick={() => ouvrirDepuisAccueil('resume')}>Résumé</button>
             </div>
           </nav>
-          <p className="departure">Première escale <strong>{epoques[0].year}</strong> · <a className="demo-entry" href="#demo">Démo express</a></p>
+          <p className="departure">Première escale <strong>{epoques[0].year}</strong> · <a className="demo-entry" href="#demo">Démo express</a> · <a className="demo-entry" href="#rgpd">RGPD</a></p>
           {notice && <p className="home-auth-notice" role="status">{notice}</p>}
         </div>
         <div className="portal-stage" aria-hidden="true">

@@ -117,6 +117,8 @@ GitHub Actions lance les builds du front et du bundle « Le Mur », le lint, les
 
 ## Cycle de vie des comptes
 
+Le lien **RGPD** de l’accueil est accessible avant la connexion. Il décrit l’usage des données et la conservation. Une fois connecté, **Fermeture du compte** ouvre directement le formulaire. Avant un hébergement public, l’exploitant doit compléter la notice avec son identité, ses coordonnées et la base légale retenue.
+
 - L’inscription enregistre une demande et l’apparence choisie. Le musée crée le compte seulement après l’acceptation. Le rôle administrateur décide dans **Paramètres → Demandes**. Une demande mise en pause doit être reprise avant une décision finale.
 - La fenêtre de suivi actualise l’état toutes les deux secondes et annonce les changements. Le demandeur peut rouvrir le suivi depuis **Connexion**, ou saisir à nouveau ses identifiants depuis un autre navigateur. Après validation, le récapitulatif est disponible pour l’administrateur dans la liste des demandes et présenté au joueur avec le guide à sa première connexion.
 - Dans **Paramètres → Fermeture**, le joueur fixe une échéance modifiable ou annulable. Le musée dépose un rappel dans l’application environ 24 heures avant l’échéance. L’accès expire à l’échéance et le traitement périodique révoque les sessions. La conservation standard efface les données à la fermeture. La conservation longue permet de se reconnecter uniquement pour télécharger le profil et la progression durant 30 jours, puis les données sont effacées automatiquement. Les demandes refusées sont supprimées après 30 jours et les demandes sans décision après 90 jours d’inactivité.

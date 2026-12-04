@@ -144,7 +144,7 @@ public class AccountLifecycle {
         }
         if (jdbc.sql("""
                 UPDATE accounts SET close_at = :closeAt, retention_days = :days, reminded_at = NULL
-                WHERE username = :username AND NOT administrator AND closed_at IS NULL
+                WHERE username = :username AND closed_at IS NULL
                     AND (close_at IS NULL OR close_at > now())
                 """).param("closeAt", closeAt).param("days", retention.days)
                 .param("username", username).update() == 0) {

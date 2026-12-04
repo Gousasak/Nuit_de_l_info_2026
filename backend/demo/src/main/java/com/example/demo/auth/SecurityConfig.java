@@ -67,6 +67,8 @@ class SecurityConfig {
                 throw new IllegalStateException("Renseignez un pseudo valide et un mot de passe administrateur de 12 à 128 caractères.");
             }
             var key = AccountService.key(username);
+            if (jdbc.sql("SELECT EXISTS (SELECT 1 FROM administrator_bootstrap WHERE key_hash = sha256(convert_to(:key, 'UTF8')))")
+                    .param("key", key).query(Boolean.class).single()) return;
             jdbc.sql("""
                     INSERT INTO accounts (id, username, username_key, password_hash, administrator)
                     SELECT :id, :username, :key, :hash, true
@@ -78,6 +80,10 @@ class SecurityConfig {
                     .param("key", key).query(Boolean.class).single()) {
                 throw new IllegalStateException("Le pseudo administrateur est déjà réservé.");
             }
+            jdbc.sql("""
+                    INSERT INTO administrator_bootstrap VALUES (sha256(convert_to(:key, 'UTF8')))
+                    ON CONFLICT DO NOTHING
+                    """).param("key", key).update();
         };
     }
 

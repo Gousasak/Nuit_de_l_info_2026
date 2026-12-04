@@ -4,8 +4,8 @@ import {
   type AccountRequest, type AccountTimeline, type RequestStatus,
 } from './api'
 
-function nextDate() {
-  const date = new Date(Date.now() + 48 * 60 * 60 * 1000)
+function nextDate(closeAt?: string | null) {
+  const date = closeAt ? new Date(closeAt) : new Date(Date.now() + 48 * 60 * 60 * 1000)
   return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16)
 }
 
@@ -46,10 +46,10 @@ export function ClosureForm({ timeline, onChange }: { timeline?: AccountTimeline
       )}
       <p className="auth-hint" id="closure-hint">Choisis une échéance dans ton heure locale, entre 24 heures et un an. Un rappel apparaît dans le musée 24 heures avant la fermeture.</p>
       <label className="auth-field">Date et heure de fermeture
-        <input type="datetime-local" name="closeAt" defaultValue={nextDate()} required disabled={pending} aria-describedby="closure-hint" />
+        <input key={timeline?.closeAt ?? 'new'} type="datetime-local" name="closeAt" defaultValue={nextDate(timeline?.closeAt)} required disabled={pending} aria-describedby="closure-hint" />
       </label>
       <label className="auth-field">Conservation après fermeture
-        <select name="retention" defaultValue={timeline?.retentionDays ? 'LONG' : 'STANDARD'} disabled={pending}>
+        <select key={timeline?.retentionDays ?? 'standard'} name="retention" defaultValue={timeline?.retentionDays ? 'LONG' : 'STANDARD'} disabled={pending}>
           <option value="STANDARD">Standard · suppression à la fermeture</option>
           <option value="LONG">Longue · 30 jours pour télécharger le profil et la progression</option>
         </select>
