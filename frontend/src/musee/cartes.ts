@@ -1,31 +1,7 @@
-const layouts = [
-  [
-    '#############',
-    '#S..#.......#',
-    '###.#.#####.#',
-    '#...#.#...#.#',
-    '#.###.#.#.#.#',
-    '#.......#...#',
-    '#############',
-  ],
-  [
-    '#############',
-    '#S....#.....#',
-    '#.###.#.###.#',
-    '#...#.#...#.#',
-    '###.#.###.#.#',
-    '#...#.......#',
-    '#############',
-  ],
-  [
-    '#############',
-    '#S..#.......#',
-    '#.#.#.#####.#',
-    '#.#...#...#.#',
-    '#.#####.#.#.#',
-    '#.......#...#',
-    '#############',
-  ],
+const pontsParPlan = [
+  { gauche: 3, droite: 5 },
+  { gauche: 2, droite: 4 },
+  { gauche: 5, droite: 2 },
 ]
 
 export const marqueursAnnexes = ['A', 'B', 'C'] as const
@@ -35,41 +11,52 @@ export function carte({ layout, mirrorX, mirrorY }: {
   mirrorX: boolean
   mirrorY: boolean
 }, escale: number, nombreAnnexes: number) {
-  const pattern = layouts[layout]
-  const largeur = pattern[0].length + 11 + Math.floor(escale / 3)
-  const rows = pattern.map((row) => [...row.padEnd(largeur, '#')])
-  const jonction = pattern[0].length - 1
-  const entree = jonction + 2
-  const distribution = largeur - 5
-  const etages = [1, 3, 5]
-  const couloir = etages[(escale + layout) % etages.length]
-  const lignePortail = etages[(escale + 1) % etages.length]
+  const width = 24 + Math.floor(escale / 3)
+  const rows = Array.from({ length: 9 }, () => Array<string>(width).fill(' '))
+  const ponts = pontsParPlan[layout]
 
-  function ouvrir(y: number, debut: number, fin: number) {
-    rows[y].fill('.', debut, fin + 1)
+  function zone(gauche: number, haut: number, droite: number, bas: number, sol = '.') {
+    for (let y = haut; y <= bas; y++) rows[y].fill(sol, gauche, droite + 1)
   }
 
-  ouvrir(2, jonction, entree)
-  for (let y = 1; y <= 5; y++) {
-    rows[y][entree] = '.'
-    rows[y][distribution] = '.'
-  }
-  ouvrir(couloir, entree, distribution)
-  ouvrir(lignePortail, distribution, largeur - 2)
-  rows[lignePortail][largeur - 2] = 'P'
+  zone(2, 1, 7, 6)
+  zone(1, 2, 7, 5)
+  zone(9, 2, width - 10, 7)
+  zone(width - 8, 1, width - 3, 6)
+  zone(width - 8, 2, width - 2, 5)
+  zone(8, ponts.gauche, 8, ponts.gauche + 1)
+  zone(width - 9, ponts.droite, width - 9, ponts.droite + 1)
 
-  const alcoves = etages.filter((y) => y !== lignePortail)
-    .map((y) => ({ y, debut: distribution, bout: largeur - 2 }))
-  alcoves.push({ y: couloir === 1 ? 5 : 1, debut: entree, bout: entree + 2 })
+  zone(4, 3, 4, 4, '#')
+  zone(11 + layout, 4, 12 + layout, 4, '#')
+  zone(width - 5, 3, width - 5, 4, '#')
+  if (escale >= 7) zone(width - 12, 6, width - 11, 6, '#')
+
+  rows[3][2] = 'S'
+  const arriveeHaute = escale % 2 === 0
+  rows[arriveeHaute ? 2 : 5][width - 3] = 'P'
+
+  const annexes = [
+    { x: 10, y: 6 },
+    { x: width - 3, y: arriveeHaute ? 5 : 2 },
+    { x: 3, y: 5 },
+  ]
 
   for (const [index, marqueur] of marqueursAnnexes.slice(0, nombreAnnexes).entries()) {
-    const { y, debut, bout } = alcoves[index]
-    ouvrir(y, debut, bout)
-    rows[y][bout] = marqueur
+    const { x, y } = annexes[index]
+    rows[y][x] = marqueur
   }
 
   if (mirrorY) rows.reverse()
   if (mirrorX) rows.forEach((row) => row.reverse())
   const cells = rows.map((row) => row.join('')).join('')
-  return { cells, width: largeur, spawn: cells.indexOf('S') }
+  return { cells, width, spawn: cells.indexOf('S') }
+}
+
+export function centreCase(index: number, width: number) {
+  return { x: index % width + .5, y: Math.floor(index / width) + .5 }
+}
+
+export function estPraticable(caseSol: string | undefined) {
+  return Boolean(caseSol && caseSol !== ' ' && caseSol !== '#')
 }

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
+import { estPraticable } from '../src/musee/cartes'
 import { epoques } from '../src/musee/epoques'
 import { avancer, directions, plans, premiereCase, type Direction } from '../src/musee/jeu'
 import type { PageId } from '../src/musee/pages'
@@ -17,7 +18,7 @@ function routeVersPortail(index: number, destination?: PageId) {
     for (const direction of Object.keys(directions) as Direction[]) {
       const { x, y } = directions[direction]
       const cible = position + x + width * y
-      if (!cells[cible] || cells[cible] === '#' || visites.has(cible) || autresPortails.has(cible)) continue
+      if (!estPraticable(cells[cible]) || visites.has(cible) || autresPortails.has(cible)) continue
       visites.add(cible)
       queue.push({ position: cible, route: [...route, direction] })
     }
@@ -26,9 +27,11 @@ function routeVersPortail(index: number, destination?: PageId) {
 }
 
 async function traverserPortail(page: Page, index: number, destination?: PageId) {
-  for (const direction of routeVersPortail(index, destination)) {
+  const route = routeVersPortail(index, destination)
+  for (const [etape, direction] of route.entries()) {
     const bouton = page.getByRole('button', { name: directions[direction].label, exact: true })
-    for (let pas = 0; pas < 4; pas++) await bouton.press('Enter')
+    const pasAvantLePortail = etape === route.length - 1 ? 3 : 4
+    for (let pas = 0; pas < pasAvantLePortail; pas++) await bouton.press('Enter')
   }
 }
 
@@ -50,7 +53,7 @@ async function verifierCadre(page: Page) {
 test('chaque portail est accessible et la route principale va de 2006 à 2046', () => {
   for (const [index, { portails }] of plans.entries()) {
     for (const portail of portails) {
-      const { cible, position, requiert, sens } = portail
+      const { cible, x, y, requiert, sens } = portail
       const route = routeVersPortail(index, cible)
       const jouer = (annee: number) => route.reduce(
         (jeu, direction) => avancer(jeu, direction, 1, annee), premiereCase(index),
@@ -60,7 +63,7 @@ test('chaque portail est accessible et la route principale va de 2006 à 2046', 
         expect(arrivee.termine).toBe(true)
       } else if (cible === 'accueil' || cible.startsWith('salle-')) {
         expect(arrivee.sortie).toBe(cible)
-        expect(arrivee.position).not.toBe(position)
+        expect(Math.hypot(arrivee.x - x, arrivee.y - y)).toBeGreaterThan(.32)
       } else {
         expect(epoques[arrivee.escale].year).toBe(Number(cible))
         if (sens === 'avant') expect(arrivee.escale).toBe(index + 1)
@@ -68,6 +71,20 @@ test('chaque portail est accessible et la route principale va de 2006 à 2046', 
       if (requiert) expect(jouer(requiert - 1).escale).toBe(index)
     }
   }
+})
+
+test('le tracteur tourne sur place dans une zone ouverte et s’arrête au bord', () => {
+  const depart = premiereCase(0)
+  const horizontal = avancer(depart, 'ArrowRight', .25, 2006)
+  const virage = avancer(horizontal, 'ArrowDown', .25, 2006)
+  expect(virage.x).toBe(horizontal.x)
+  expect(virage.y).toBe(depart.y + .25)
+  const diagonale = avancer(depart, { x: 1, y: 1 }, .25, 2006)
+  expect(diagonale.angle).toBe(45)
+  expect(Math.hypot(diagonale.x - depart.x, diagonale.y - depart.y)).toBeCloseTo(.25)
+  const bord = avancer(depart, 'ArrowLeft', 10, 2006)
+  expect(bord.x).toBeGreaterThanOrEqual(1.33)
+  expect(bord.x).toBeLessThan(1.5)
 })
 
 test('inscription, portails, retour de salle et reprise après rechargement', async ({ page }) => {
@@ -125,7 +142,7 @@ test('inscription, portails, retour de salle et reprise après rechargement', as
 
   const tracteur = page.locator('.museum-tractor')
   const positionInitiale = await tracteur.getAttribute('transform')
-  const direction = premiereCase(salle).direction
+  const direction = premiereCase(salle).angle === 0 ? 'ArrowRight' : 'ArrowLeft'
   await page.keyboard.down(direction)
   try {
     await expect(tracteur).not.toHaveAttribute('transform', positionInitiale!)

@@ -29,7 +29,7 @@ export default function Musee({ onExit, onRoomEnter, initialGame, savedYear, onP
   const dateActive = useRef<HTMLLIElement>(null)
   const epoque = epoques[jeu.escale]
 
-  const deplacer = useCallback((commande: Direction, distance: number) => {
+  const deplacer = useCallback((commande: Parameters<typeof avancer>[1], distance: number) => {
     setPartie((actuelle) => {
       const suivant = avancer(actuelle.jeu, commande, distance, Math.max(actuelle.anneeAtteinte, savedYear))
       if (suivant === actuelle.jeu) return actuelle
@@ -73,8 +73,14 @@ export default function Musee({ onExit, onRoomEnter, initialGame, savedYear, onP
     function animer(instant: number) {
       const distance = Math.min(instant - (precedent ?? instant), 32) * .004
       precedent = instant
-      const commande = [...commandes].at(-1)
-      if (commande && distance > 0) deplacer(commande, distance)
+      if (commandes.size && distance > 0) {
+        const axe = { x: 0, y: 0 }
+        for (const commande of commandes) {
+          axe.x += directions[commande].x
+          axe.y += directions[commande].y
+        }
+        deplacer(axe, distance)
+      }
       animation = requestAnimationFrame(animer)
     }
 
