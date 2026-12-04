@@ -2,11 +2,15 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { carte } from './cartes'
 import { epoques } from './epoques'
 import Labyrinthe from './Labyrinthe'
+import Portrait from '../avatar/Portrait'
+import type { Avatar } from '../avatar/api'
 import './Musee.css'
 
 import { avancer, directions, premiereCase, type Direction, type Checkpoint } from './jeu'
 
 type Props = {
+  onSettings: () => void
+  avatar?: Avatar | null
   onExit: (partie: Checkpoint) => void
   onRoomEnter: (partie: Checkpoint, salle: 'salle-2019' | 'salle-2024') => void
   savedYear: number
@@ -14,7 +18,7 @@ type Props = {
   initialGame: Checkpoint
 }
 
-export default function Musee({ onExit, onRoomEnter, initialGame, savedYear, onProgress }: Props) {
+export default function Musee({ onExit, onRoomEnter, initialGame, savedYear, onProgress, onSettings, avatar }: Props) {
   const [partie, setPartie] = useState(initialGame)
   const { jeu, anneeAtteinte } = partie
   const anneeDebloquee = Math.max(anneeAtteinte, savedYear)
@@ -55,6 +59,7 @@ export default function Musee({ onExit, onRoomEnter, initialGame, savedYear, onP
     let precedent: number | undefined
 
     function enfoncer(event: KeyboardEvent) {
+      if (event.target instanceof Element && event.target.closest('dialog')) return
       if (event.altKey || event.ctrlKey || event.metaKey || !Object.hasOwn(directions, event.key)) return
       event.preventDefault()
       appuyer(event.key as Direction)
@@ -106,7 +111,13 @@ export default function Musee({ onExit, onRoomEnter, initialGame, savedYear, onP
       <section className="museum-game" aria-label="Jeu du Musée du temps">
         <header className="museum-header">
           <button type="button" className="back-button" onClick={() => onExit(partie)}>Accueil</button>
-          <p>Musée du temps</p>
+          <div className="museum-account">
+            {avatar && <p className="player-badge"><Portrait avatar={avatar} />{avatar.name}</p>}
+            <button type="button" className="back-button" onClick={() => {
+              touches.current.clear()
+              onSettings()
+            }}>Paramètres</button>
+          </div>
         </header>
         <ol className="museum-timeline" aria-label="Progression dans les époques">
           {epoques.map(({ year }, index) => (

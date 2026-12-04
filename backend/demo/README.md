@@ -30,6 +30,9 @@ En développement, Vite transmet `/api` à Spring Boot sur `http://127.0.0.1:808
 | POST | `/api/v1/auth/register` | Crée un compte et ouvre sa session |
 | POST | `/api/v1/auth/login` | Ouvre la session d’un compte existant |
 | POST | `/api/v1/auth/logout` | Ferme la session |
+| PUT | `/api/v1/auth/password` | Vérifie le mot de passe actuel et ferme les sessions après modification |
+| GET | `/api/v1/avatar` | Lit l’avatar du compte connecté ou renvoie `404` avant sa création |
+| PUT | `/api/v1/avatar` | Crée ou modifie l’avatar du compte connecté |
 | PUT | `/api/v1/progress` | Sauvegarde la dernière escale du compte connecté |
 
 ```sh

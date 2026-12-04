@@ -28,7 +28,7 @@ export async function readSession(signal: AbortSignal): Promise<Account | null> 
   return response.json()
 }
 
-async function submit(path: string, method: 'POST' | 'PUT', payload?: Credentials | { year: number }, cancellation?: AbortSignal) {
+export async function submit(path: string, method: 'POST' | 'PUT', payload?: object, cancellation?: AbortSignal) {
   const timeout = AbortSignal.timeout(12_000)
   const signal = cancellation ? AbortSignal.any([cancellation, timeout]) : timeout
   const challenge = await fetch(`${authPath}/csrf`, { signal })

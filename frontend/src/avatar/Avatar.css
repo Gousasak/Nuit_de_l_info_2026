@@ -1,0 +1,41 @@
+.avatar-portrait {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 22%;
+  background: radial-gradient(circle at 50% 36%, #65516d, #202842 74%);
+}
+.avatar-portrait span { position: absolute; display: block; }
+.avatar-torso { inset: 64% 16% -16%; border-radius: 42% 42% 0 0; background: var(--outfit); box-shadow: inset 0 3px #ffffff38; }
+.avatar-neck { inset: 54% 41% 26%; border-radius: 0 0 45% 45%; background: var(--skin); box-shadow: inset 0 4px #0002; }
+.avatar-hair-back { inset: 11% 22% 35%; background: var(--hair); border-radius: 52% 52% 31% 31%; }
+.avatar-face { inset: 21% 28% 32%; border-radius: 45% 45% 48% 48%; background: var(--skin); box-shadow: inset 3px 0 #ffffff24, inset -4px 0 #0002; }
+.avatar-eyes { inset: 45% 24% 43%; background: radial-gradient(circle at 19% 50%, #181321 16%, transparent 20%), radial-gradient(circle at 81% 50%, #181321 16%, transparent 20%); }
+.avatar-mouth { inset: 70% 41% 20%; border-bottom: 2px solid #3c212b; border-radius: 55%; }
+.avatar-hair-front { inset: 12% 25% 63% 23%; background: var(--hair); border-radius: 62% 48% 56% 22%; transform: rotate(-8deg); }
+.avatar-portrait[data-hair='long'] .avatar-hair-back { bottom: 20%; }
+.avatar-portrait[data-hair='boucle'] .avatar-hair-front { border-radius: 40%; box-shadow: -.22em .14em var(--hair), .24em .04em var(--hair); }
+.avatar-portrait[data-hair='rase'] .avatar-hair-back,
+.avatar-portrait[data-hair='rase'] .avatar-hair-front { display: none; }
+.avatar-portrait[data-gender='masculin'] .avatar-face { border-radius: 35% 35% 28% 28%; }
+.avatar-portrait[data-gender='feminin'] .avatar-face { border-radius: 52% 52% 53% 53% / 39% 39% 66% 66%; }
+.avatar-glasses { inset: 35% 7% 42%; border-radius: 35%; background: linear-gradient(90deg, #261e33c0 44%, transparent 44% 56%, #261e33c0 56%); border-block: 1px solid #30253b; }
+.avatar-cap { inset: 10% 27% 68% 24%; background: var(--outfit); border-radius: 100% 100% 12% 12%; box-shadow: .2em .16em #281b2d; }
+
+.settings-dialog { width: min(45rem, calc(100% - 24px)); }
+.settings-dialog .auth-panel { padding-top: 56px; }
+.settings-avatar-layout { display: grid; grid-template-columns: minmax(100px, 1fr) minmax(0, 1.65fr); align-items: start; gap: clamp(14px, 3vw, 28px); }
+.settings-preview { display: grid; gap: 12px; text-align: center; overflow-wrap: anywhere; }
+.settings-fields { display: grid; gap: 12px; min-width: 0; padding: 0; border: 0; margin: 0; }
+.settings-fields select { width: 100%; min-height: 42px; padding: 8px; border: 1px solid #b1abc167; border-radius: 6px; background: #080c17; color: #fff5e8; font: inherit; }
+.settings-fields label { min-width: 0; }
+.settings-colors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; font-size: .875rem; }
+.settings-colors input[type='color'] { padding: 4px; cursor: pointer; }
+.player-badge { display: inline-flex; gap: 8px; align-items: center; min-width: 0; overflow-wrap: anywhere; }
+.player-badge .avatar-portrait { width: 34px; min-width: 34px; }
+.museum-account { display: flex; align-items: center; gap: 8px; }
+@media (max-width: 500px) {
+  .settings-avatar-layout { grid-template-columns: 1fr; }
+  .settings-preview { width: min(130px, 100%); margin: 0 auto; }
+}

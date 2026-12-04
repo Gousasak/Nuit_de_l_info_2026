@@ -1,0 +1,21 @@
+package com.example.demo.characters;
+
+import java.util.Optional;
+import org.springframework.stereotype.Service;
+
+@Service
+class AvatarService {
+    private final AvatarRepository avatars;
+
+    AvatarService(AvatarRepository avatars) {
+        this.avatars = avatars;
+    }
+
+    Optional<Avatar> find(String username) {
+        return avatars.find(username);
+    }
+
+    Optional<Avatar> save(String username, Avatar avatar) {
+        return avatars.save(username, avatar);
+    }
+}

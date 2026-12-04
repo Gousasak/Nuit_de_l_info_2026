@@ -136,6 +136,42 @@ class DemoApplicationTests {
         assertThat(send("GET", "/api/v1/auth/session", null).statusCode()).isEqualTo(200);
     }
 
+    @Test
+    void storesTheSignedInAvatarAndRotatesCredentials() throws Exception {
+        var credentials = """
+                {"username":"Avatar_test","password":"Portail-Musee-2026"}
+                """;
+        var appearance = """
+                {"name":"Lina","gender":"feminin","skinColor":"#975F4B","hairColor":"#231514",
+                 "hairStyle":"boucle","outfitColor":"#9F461F","accessory":"lunettes"}
+                """;
+        assertThat(send("PUT", "/api/v1/avatar", appearance).statusCode()).isEqualTo(401);
+        assertThat(send("POST", "/api/v1/auth/register", credentials).statusCode()).isEqualTo(201);
+        assertThat(send("GET", "/api/v1/avatar", null).statusCode()).isEqualTo(404);
+        var saved = send("PUT", "/api/v1/avatar", appearance);
+        assertThat(saved.statusCode()).isEqualTo(200);
+        assertThat(json.readTree(saved.body()).get("hairStyle").asString()).isEqualTo("boucle");
+        assertThat(send("PUT", "/api/v1/avatar", appearance.replace("boucle", "invalide")).statusCode()).isEqualTo(400);
+
+        var password = """
+                {"currentPassword":"Portail-Musee-2026","newPassword":"Nouveau-Portail-2026"}
+                """;
+        assertThat(send("PUT", "/api/v1/auth/password", password.replace("Portail-Musee-2026", "incorrect")).statusCode())
+                .isEqualTo(403);
+        assertThat(send("PUT", "/api/v1/auth/password", password).statusCode()).isEqualTo(204);
+        assertThat(send("GET", "/api/v1/auth/session", null).statusCode()).isEqualTo(401);
+        assertThat(send("POST", "/api/v1/auth/login", credentials).statusCode()).isEqualTo(401);
+        var updated = credentials.replace("Portail-Musee-2026", "Nouveau-Portail-2026");
+        assertThat(send("POST", "/api/v1/auth/login", updated).statusCode()).isEqualTo(200);
+        var avatar = send("GET", "/api/v1/avatar", null);
+        assertThat(json.readTree(avatar.body()).get("name").asString()).isEqualTo("Lina");
+
+        assertThat(send("POST", "/api/v1/auth/logout", null).statusCode()).isEqualTo(204);
+        assertThat(send("POST", "/api/v1/auth/register", credentials.replace("Avatar_test", "Autre_joueur"))
+                .statusCode()).isEqualTo(201);
+        assertThat(send("GET", "/api/v1/avatar", null).statusCode()).isEqualTo(404);
+    }
+
     private java.net.HttpCookie sessionCookie() {
         return cookies.getCookieStore().getCookies().stream()
                 .filter(cookie -> cookie.getName().equals("MUSEE_SESSION"))

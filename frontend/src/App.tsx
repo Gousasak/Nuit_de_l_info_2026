@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import AuthDialog from './auth/AuthDialog'
+import SettingsDialog from './avatar/SettingsDialog'
+import Portrait from './avatar/Portrait'
+import { readAvatar, type Avatar } from './avatar/api'
 import { authUnavailable, logout, readSession, saveProgress } from './auth/api'
 import type { Account, Mode } from './auth/api'
 import Musee from './musee/Musee'
@@ -27,6 +30,10 @@ function App() {
   const [acces, setAcces] = useState<Acces | null>(null)
   const [deconnexion, setDeconnexion] = useState(false)
   const [checkpoint, setCheckpoint] = useState<Checkpoint>()
+  const [avatar, setAvatar] = useState<Avatar | null>()
+  const [avatarError, setAvatarError] = useState(false)
+  const [avatarRetry, setAvatarRetry] = useState(0)
+  const [settings, setSettings] = useState(false)
   const [notice, setNotice] = useState('')
 
   useEffect(() => {
@@ -82,6 +89,8 @@ function App() {
     try {
       await logout()
       setCompte(null)
+      setAvatar(undefined)
+      setAvatarError(false)
       setCheckpoint(undefined)
     } catch {
       setNotice('La déconnexion a échoué. Réessayez.')
@@ -105,12 +114,39 @@ function App() {
   }
 
   const username = compte?.username
+
+  useEffect(() => {
+    if (!username) return
+    const controller = new AbortController()
+    readAvatar(controller.signal).then((value) => {
+      if (!controller.signal.aborted) setAvatar(value)
+    }).catch(() => {
+      if (!controller.signal.aborted) setAvatarError(true)
+    })
+    return () => controller.abort()
+  }, [username, avatarRetry])
+
   const sauvegarder = useCallback(async (year: number) => {
     const saved = await saveProgress(year)
     setCompte((current) => current && current.username === username
       ? { ...current, year: Math.max(current.year ?? epoques[0].year, saved) }
       : current)
   }, [username])
+
+  const settingsDialog = settings && compte && (
+    <SettingsDialog username={compte.username} avatar={avatar} loadFailed={avatarError}
+      onRetry={() => { setAvatarError(false); setAvatarRetry((value) => value + 1) }}
+      onClose={() => setSettings(false)} onSave={setAvatar}
+      onPasswordChanged={() => {
+        setSettings(false)
+        setCompte(null)
+        setAvatar(undefined)
+        setAvatarError(false)
+        setCheckpoint(undefined)
+        setNotice('Mot de passe modifié. Tu peux te reconnecter.')
+        if (vue === 'visite') revenirAccueil()
+      }} />
+  )
 
   if (vue === 'salle-2024') return <Casino onExit={revenirMusee} />
 
@@ -120,9 +156,10 @@ function App() {
 
   if (vue === 'visite' && compte) {
     const index = Math.max(0, epoques.findIndex(({ year }) => year === compte.year))
-    return <Musee onExit={revenirAccueil} onRoomEnter={entrerSalle}
+    return <><Musee onExit={revenirAccueil} onRoomEnter={entrerSalle} onSettings={() => setSettings(true)}
+      avatar={avatar}
       initialGame={checkpoint ?? { jeu: premiereCase(index), anneeAtteinte: epoques[index].year }}
-      savedYear={compte.year ?? epoques[0].year} onProgress={sauvegarder} />
+      savedYear={compte.year ?? epoques[0].year} onProgress={sauvegarder} />{settingsDialog}</>
   }
 
   const dialogue: Acces | null = acces ?? (vue === 'visite' && compte === null
@@ -136,7 +173,8 @@ function App() {
         <div className="home-account">
           {compte ? (
             <>
-              <span className="home-account-name">{compte.username}</span>
+              <span className="home-account-name player-badge">{avatar && <Portrait avatar={avatar} />}{avatar?.name ?? compte.username}</span>
+              <button type="button" onClick={() => setSettings(true)}>Paramètres</button>
               <button type="button" disabled={deconnexion} onClick={seDeconnecter}>Déconnexion</button>
             </>
           ) : (
@@ -165,6 +203,8 @@ function App() {
         <span className="timeline" aria-hidden="true" />
         <span>2046</span>
       </footer>
+
+      {settingsDialog}
 
       {dialogue && (
         <AuthDialog

@@ -34,6 +34,19 @@ class AccountRepository {
                 .update() == 1;
     }
 
+    boolean updatePassword(String key, String previousHash, String newHash) {
+        return jdbc.sql("""
+                UPDATE accounts SET password_hash = :newHash
+                WHERE username_key = :key AND password_hash = :previousHash
+                """).param("key", key).param("previousHash", previousHash).param("newHash", newHash)
+                .update() == 1;
+    }
+
+    void revokeSessions(String username) {
+        jdbc.sql("DELETE FROM spring_session WHERE principal_name = :username")
+                .param("username", username).update();
+    }
+
     record AccountCredentials(String username, String passwordHash) {
     }
 }
