@@ -10,6 +10,10 @@ export type Avatar = {
   accessory: 'aucun' | 'lunettes' | 'casquette'
 }
 
+export function initialAvatar(name: string): Avatar {
+  return { name, gender: 'neutre', skinColor: '#bd815c', hairColor: '#412925', hairStyle: 'court', outfitColor: '#b04d24', accessory: 'aucun' }
+}
+
 export async function readAvatar(signal: AbortSignal): Promise<Avatar | null> {
   const response = await fetch('/api/v1/avatar', {
     signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]),

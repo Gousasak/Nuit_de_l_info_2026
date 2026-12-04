@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-record Avatar(
+public record Avatar(
         @NotBlank @Size(max = 60) String name,
         @NotBlank @Pattern(regexp = "neutre|feminin|masculin") String gender,
         @NotBlank @Pattern(regexp = "#[0-9a-fA-F]{6}") String skinColor,

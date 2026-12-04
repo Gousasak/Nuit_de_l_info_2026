@@ -1,5 +1,8 @@
 package com.example.demo.auth;
 
+import com.example.demo.characters.Avatar;
+import com.example.demo.characters.AvatarService;
+
 import java.util.Locale;
 
 import org.springframework.security.core.userdetails.User;
@@ -14,14 +17,21 @@ import org.springframework.transaction.annotation.Transactional;
 class AccountService implements UserDetailsService {
     private final AccountRepository accounts;
     private final PasswordEncoder passwords;
+    private final AvatarService avatars;
 
-    AccountService(AccountRepository accounts, PasswordEncoder passwords) {
+    AccountService(AccountRepository accounts, PasswordEncoder passwords, AvatarService avatars) {
         this.accounts = accounts;
         this.passwords = passwords;
+        this.avatars = avatars;
     }
 
-    boolean register(String username, String password) {
-        return accounts.insert(username, key(username), passwords.encode(password));
+    @Transactional
+    public boolean register(String username, String password, Avatar avatar) {
+        if (!accounts.insert(username, key(username), passwords.encode(password))) return false;
+        if (avatar != null) {
+            avatars.save(username, avatar).orElseThrow(() -> new IllegalStateException("Avatar non enregistré."));
+        }
+        return true;
     }
 
     @Transactional

@@ -209,3 +209,12 @@
   .auth-art { display: none; }
   .home-account button { padding: .55rem .65rem; }
 }
+
+.auth-dialog--avatar .auth-layout { grid-template-columns: minmax(0, 1fr); }
+
+.auth-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.auth-actions .auth-submit { flex: 1; }

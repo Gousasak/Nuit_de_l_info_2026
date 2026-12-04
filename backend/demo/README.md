@@ -39,7 +39,7 @@ En développement, Vite transmet `/api` à Spring Boot sur `http://127.0.0.1:808
 curl -fsS http://127.0.0.1:8080/api/v1/epochs
 ```
 
-Pour un `POST` ou un `PUT`, récupérer le jeton avec `GET /api/v1/auth/csrf`, conserver le cookie et envoyer `token` dans l’en-tête indiqué par `headerName`. L’inscription et la connexion attendent les champs JSON `username` et `password`. Les pseudos sont uniques à la casse près. Les sessions sont stockées dans PostgreSQL et leur cookie HttpOnly est conservé jusqu’à 30 jours.
+Pour un `POST` ou un `PUT`, récupérer le jeton avec `GET /api/v1/auth/csrf`, conserver le cookie et envoyer `token` dans l’en-tête indiqué par `headerName`. L’inscription et la connexion attendent les champs JSON `username` et `password`. Le site envoie aussi l’objet `avatar` lors de l’inscription pour l’enregistrer dans la même transaction que le compte. Les pseudos sont uniques à la casse près. Les sessions sont stockées dans PostgreSQL et leur cookie HttpOnly est conservé jusqu’à 30 jours.
 
 Pour modifier un personnage, ajouter `"version": 0` à côté de `appearance`, en reprenant la valeur reçue par le client. Si la version a changé, l’API renvoie `409 Conflict`. `accessory` est facultatif.
 

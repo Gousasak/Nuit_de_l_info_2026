@@ -172,6 +172,21 @@ class DemoApplicationTests {
         assertThat(send("GET", "/api/v1/avatar", null).statusCode()).isEqualTo(404);
     }
 
+    @Test
+    void registersAnAccountWithItsAvatar() throws Exception {
+        var registration = """
+                {"username":"Avatar_inscription","password":"Portail-Musee-2026",
+                 "avatar":{"name":"Lina","gender":"feminin","skinColor":"#975F4B","hairColor":"#231514",
+                 "hairStyle":"boucle","outfitColor":"#9F461F","accessory":"lunettes"}}
+                """;
+        assertThat(send("POST", "/api/v1/auth/register", registration.replace("boucle", "invalide"))
+                .statusCode()).isEqualTo(400);
+        assertThat(send("POST", "/api/v1/auth/register", registration).statusCode()).isEqualTo(201);
+        var avatar = send("GET", "/api/v1/avatar", null);
+        assertThat(avatar.statusCode()).isEqualTo(200);
+        assertThat(json.readTree(avatar.body()).get("name").asString()).isEqualTo("Lina");
+    }
+
     private java.net.HttpCookie sessionCookie() {
         return cookies.getCookieStore().getCookies().stream()
                 .filter(cookie -> cookie.getName().equals("MUSEE_SESSION"))

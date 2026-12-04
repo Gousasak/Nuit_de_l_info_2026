@@ -1,3 +1,5 @@
+import type { Avatar } from '../avatar/api'
+
 const authPath = '/api/v1/auth'
 
 export const authUnavailable = import.meta.env.DEV
@@ -7,7 +9,7 @@ export const authUnavailable = import.meta.env.DEV
 export type Mode = 'login' | 'register'
 export type Account = { username: string; year: number }
 
-type Credentials = { username: string; password: string }
+type Credentials = { username: string; password: string; avatar?: Avatar }
 type Csrf = { headerName: string; token: string }
 
 export class AuthError extends Error {

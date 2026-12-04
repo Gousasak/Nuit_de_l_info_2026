@@ -4,7 +4,7 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 
 @Service
-class AvatarService {
+public class AvatarService {
     private final AvatarRepository avatars;
 
     AvatarService(AvatarRepository avatars) {
@@ -15,7 +15,7 @@ class AvatarService {
         return avatars.find(username);
     }
 
-    Optional<Avatar> save(String username, Avatar avatar) {
+    public Optional<Avatar> save(String username, Avatar avatar) {
         return avatars.save(username, avatar);
     }
 }

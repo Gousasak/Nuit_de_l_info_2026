@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { AuthError } from '../auth/api'
-import { changePassword, saveAvatar, type Avatar } from './api'
-import Portrait from './Portrait'
+import { changePassword, initialAvatar, saveAvatar, type Avatar } from './api'
+import AvatarEditor from './AvatarEditor'
 
 type Props = {
   username: string
@@ -11,10 +11,6 @@ type Props = {
   onClose: () => void
   onSave: (avatar: Avatar) => void
   onPasswordChanged: () => void
-}
-
-function initialAvatar(username: string): Avatar {
-  return { name: username, gender: 'neutre', skinColor: '#bd815c', hairColor: '#412925', hairStyle: 'court', outfitColor: '#b04d24', accessory: 'aucun' }
 }
 
 export default function SettingsDialog({ username, avatar, loadFailed, onRetry, onClose, onSave, onPasswordChanged }: Props) {
@@ -38,12 +34,6 @@ export default function SettingsDialog({ username, avatar, loadFailed, onRetry, 
 
   function selectTab(next: typeof tab) {
     setTab(next)
-    setError('')
-    setNotice('')
-  }
-
-  function edit<Key extends keyof Avatar>(key: Key, value: Avatar[Key]) {
-    setDraft({ ...appearance, [key]: value })
     setError('')
     setNotice('')
   }
@@ -105,34 +95,11 @@ export default function SettingsDialog({ username, avatar, loadFailed, onRetry, 
         ) : (
           <form className="auth-form" onSubmit={submit} aria-busy={pending}>
             {tab === 'avatar' ? (
-              <div className="settings-avatar-layout">
-                <div className="settings-preview"><Portrait avatar={appearance} /><strong>{appearance.name || 'Ton personnage'}</strong></div>
-                <fieldset className="settings-fields" disabled={pending}>
-                  <label className="auth-field">Nom du personnage
-                    <input required maxLength={60} value={appearance.name} onChange={(event) => edit('name', event.target.value)} />
-                  </label>
-                  <label className="auth-field">Genre
-                    <select value={appearance.gender} onChange={(event) => edit('gender', event.target.value as Avatar['gender'])}>
-                      <option value="neutre">Neutre</option><option value="feminin">Féminin</option><option value="masculin">Masculin</option>
-                    </select>
-                  </label>
-                  <label className="auth-field">Coiffure
-                    <select value={appearance.hairStyle} onChange={(event) => edit('hairStyle', event.target.value as Avatar['hairStyle'])}>
-                      <option value="court">Courte</option><option value="long">Longue</option><option value="boucle">Bouclée</option><option value="rase">Rasée</option>
-                    </select>
-                  </label>
-                  <label className="auth-field">Accessoire
-                    <select value={appearance.accessory} onChange={(event) => edit('accessory', event.target.value as Avatar['accessory'])}>
-                      <option value="aucun">Aucun</option><option value="lunettes">Lunettes</option><option value="casquette">Casquette</option>
-                    </select>
-                  </label>
-                  <div className="settings-colors">
-                    <label className="auth-field">Peau <input type="color" value={appearance.skinColor} onChange={(event) => edit('skinColor', event.target.value)} /></label>
-                    <label className="auth-field">Cheveux <input type="color" value={appearance.hairColor} onChange={(event) => edit('hairColor', event.target.value)} /></label>
-                    <label className="auth-field">Tenue <input type="color" value={appearance.outfitColor} onChange={(event) => edit('outfitColor', event.target.value)} /></label>
-                  </div>
-                </fieldset>
-              </div>
+              <AvatarEditor appearance={appearance} disabled={pending} onChange={(next) => {
+                setDraft(next)
+                setError('')
+                setNotice('')
+              }} />
             ) : (
               <>
                 <p className="auth-hint">Tu devras te reconnecter après le changement.</p>

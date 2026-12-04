@@ -1,5 +1,6 @@
 package com.example.demo.auth;
 
+import com.example.demo.characters.Avatar;
 import com.example.demo.progress.ProgressService;
 
 import java.security.Principal;
@@ -61,12 +62,12 @@ class AuthController {
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
-    AccountView register(@Valid @RequestBody Credentials credentials,
+    AccountView register(@Valid @RequestBody Registration credentials,
                          HttpServletRequest request, HttpServletResponse response) {
         if (credentials.password().length() < 8) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Le mot de passe doit contenir au moins 8 caractères.");
         }
-        if (!accounts.register(credentials.username(), credentials.password())) {
+        if (!accounts.register(credentials.username(), credentials.password(), credentials.avatar())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Ce pseudo est déjà utilisé.");
         }
         return startSession(credentials.username(), request, response);
@@ -109,6 +110,12 @@ class AuthController {
         SecurityContextHolder.setContext(context);
         contexts.saveContext(context, request, response);
         return new AccountView(username, progress.findYear(username));
+    }
+
+    record Registration(
+            @NotBlank @Pattern(regexp = "[A-Za-z0-9_-]{3,24}") String username,
+            @NotBlank @Size(max = 128) String password,
+            @Valid Avatar avatar) {
     }
 
     record Credentials(
