@@ -133,7 +133,7 @@ Pour créer le premier administrateur, renseignez `MUSEUM_ADMIN_USERNAME` et `MU
 - **Code et ZIP.** [Branche production sur GitHub](https://github.com/Gousasak/Nuit_de_l_info_2026/tree/production) ou [télécharger le ZIP de production](https://github.com/Gousasak/Nuit_de_l_info_2026/archive/refs/heads/production.zip).
 - **Page.** En local, [Musée du temps](http://127.0.0.1:5173/) et [Démo express](http://127.0.0.1:5173/#demo). Ces liens nécessitent de lancer le projet. Si vous hébergez le musée, donnez au jury l’URL publique équivalente.
 - **Vidéo.** Cliquez sur **Démo express**, sous les boutons de l’accueil. Ouvrez **Labyrinthe libre**, sélectionnez **2008** dans la frise et conduisez le tracteur dans le portail bleu. Pour une prise plus courte, ouvrez **Mini-jeux** et choisissez directement une table. Pour montrer le compte, utilisez **Parcours de compte** puis **Histoire**. Préparez un compte administrateur et un compte joueur dans deux profils de navigateur si vous filmez la validation.
-- **CGI.** Envoyez le [guide prêt à copier dans le corps du courriel](JURY-CGI.md) à [defiCGI.nuitdelinfo@gmail.com](mailto:defiCGI.nuitdelinfo@gmail.com), avec le lien Git ou le ZIP. Pour la remise du labyrinthe, fournissez le lien de la page, celui de la forge et la section suivante.
+- **Labyrinthe.** Pour la remise, fournissez le lien de la page, celui de la forge et la section suivante.
 
 ## Labyrinthe · activation et séquences cachées
 

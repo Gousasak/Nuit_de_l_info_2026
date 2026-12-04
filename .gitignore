@@ -1,3 +1,31 @@
-# Fichiers locaux
+# Éditeurs et système
 .idea/
+.vscode/*
+!.vscode/extensions.json
+*.iml
+*.swp
+*.swo
 .DS_Store
+Thumbs.db
+
+# Configuration locale et secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+!.env.sample
+!.env.*.sample
+
+# Dépendances et sorties de build
+/frontend/node_modules/
+/frontend/dist/
+/frontend/dist-*/
+/backend/demo/target/
+*.tsbuildinfo
+
+# Tests et diagnostics
+/frontend/test-results/
+/frontend/playwright-report/
+/frontend/playwright/.cache/
+coverage/
+*.log
