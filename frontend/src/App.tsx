@@ -4,7 +4,7 @@ import { authUnavailable, logout, readSession, saveProgress } from './auth/api'
 import type { Account, Mode } from './auth/api'
 import Musee from './musee/Musee'
 import LeMur from './musee/2019'
-import { premiereCase, type Jeu } from './musee/jeu'
+import { premiereCase, type Checkpoint } from './musee/jeu'
 import Casino from './musee/2024/Casino'
 import { epoques } from './musee/epoques'
 import './App.css'
@@ -26,7 +26,7 @@ function App() {
   const [compte, setCompte] = useState<Account | null | undefined>(undefined)
   const [acces, setAcces] = useState<Acces | null>(null)
   const [deconnexion, setDeconnexion] = useState(false)
-  const [checkpoint, setCheckpoint] = useState<Jeu>()
+  const [checkpoint, setCheckpoint] = useState<Checkpoint>()
   const [notice, setNotice] = useState('')
 
   useEffect(() => {
@@ -59,12 +59,12 @@ function App() {
   }
 
   function demarrerVisite() {
-    setCheckpoint(undefined)
     if (compte) ouvrirVisite()
     else setAcces({ mode: 'register', entrerApres: true })
   }
 
-  function revenirAccueil() {
+  function revenirAccueil(partie?: Checkpoint) {
+    if (partie) setCheckpoint(partie)
     if (window.history.state?.depuisAccueilMusee) {
       window.history.back()
       return
@@ -90,8 +90,8 @@ function App() {
     }
   }
 
-  function entrerSalle(jeu: Jeu, salle: Salle) {
-    setCheckpoint(jeu)
+  function entrerSalle(partie: Checkpoint, salle: Salle) {
+    setCheckpoint(partie)
     window.history.pushState({ depuisVisiteMusee: true }, '', `#${salle}`)
     setVue(salle)
   }
@@ -108,7 +108,7 @@ function App() {
   const sauvegarder = useCallback(async (year: number) => {
     const saved = await saveProgress(year)
     setCompte((current) => current && current.username === username
-      ? { ...current, year: Math.max(current.year, saved) }
+      ? { ...current, year: Math.max(current.year ?? epoques[0].year, saved) }
       : current)
   }, [username])
 
@@ -121,7 +121,8 @@ function App() {
   if (vue === 'visite' && compte) {
     const index = Math.max(0, epoques.findIndex(({ year }) => year === compte.year))
     return <Musee onExit={revenirAccueil} onRoomEnter={entrerSalle}
-      initialGame={checkpoint ?? premiereCase(index)} savedYear={compte.year} onProgress={sauvegarder} />
+      initialGame={checkpoint ?? { jeu: premiereCase(index), anneeAtteinte: epoques[index].year }}
+      savedYear={compte.year ?? epoques[0].year} onProgress={sauvegarder} />
   }
 
   const dialogue: Acces | null = acces ?? (vue === 'visite' && compte === null

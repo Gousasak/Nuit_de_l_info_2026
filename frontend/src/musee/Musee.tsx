@@ -1,21 +1,23 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { carte } from './cartes'
 import { epoques } from './epoques'
 import Labyrinthe from './Labyrinthe'
 import './Musee.css'
 
-import { avancer, directions, premiereCase, type Direction, type Jeu } from './jeu'
+import { avancer, directions, premiereCase, type Direction, type Checkpoint } from './jeu'
 
 type Props = {
-  onExit: () => void
-  onRoomEnter: (jeu: Jeu, salle: 'salle-2019' | 'salle-2024') => void
+  onExit: (partie: Checkpoint) => void
+  onRoomEnter: (partie: Checkpoint, salle: 'salle-2019' | 'salle-2024') => void
   savedYear: number
   onProgress: (year: number) => Promise<void>
-  initialGame?: Jeu
+  initialGame: Checkpoint
 }
 
 export default function Musee({ onExit, onRoomEnter, initialGame, savedYear, onProgress }: Props) {
-  const [jeu, setJeu] = useState(() => initialGame ?? premiereCase(0))
+  const [partie, setPartie] = useState(initialGame)
+  const { jeu, anneeAtteinte } = partie
+  const anneeDebloquee = Math.max(anneeAtteinte, savedYear)
   const [failedYear, setFailedYear] = useState<number>()
   const [retry, setRetry] = useState(0)
   const surface = useRef<HTMLDivElement>(null)
@@ -25,18 +27,32 @@ export default function Musee({ onExit, onRoomEnter, initialGame, savedYear, onP
   const epoque = epoques[jeu.escale]
   const { cells, width } = carte(epoque.tracteur)
 
-  function appuyer(commande: Direction) {
+  const deplacer = useCallback((commande: Direction, distance: number) => {
+    setPartie((actuelle) => {
+      const suivant = avancer(actuelle.jeu, commande, distance)
+      if (suivant === actuelle.jeu) return actuelle
+      return { jeu: suivant, anneeAtteinte: Math.max(actuelle.anneeAtteinte, epoques[suivant.escale].year) }
+    })
+  }, [])
+
+  function choisirEscale(index: number) {
+    touches.current.clear()
+    if (jeu.escale !== index) setPartie((actuelle) => ({ ...actuelle, jeu: premiereCase(index) }))
+    surface.current?.focus({ preventScroll: true })
+  }
+
+  const appuyer = useCallback((commande: Direction) => {
     if (touches.current.has(commande)) return
     touches.current.add(commande)
-    setJeu((actuel) => avancer(actuel, commande, .12))
-  }
+    deplacer(commande, .12)
+  }, [deplacer])
 
   useEffect(() => {
     surface.current?.focus({ preventScroll: true })
     const commandes = touches.current
     const vider = () => commandes.clear()
     let animation: number
-    let precedent = performance.now()
+    let precedent: number | undefined
 
     function enfoncer(event: KeyboardEvent) {
       if (event.altKey || event.ctrlKey || event.metaKey || !Object.hasOwn(directions, event.key)) return
@@ -49,10 +65,10 @@ export default function Musee({ onExit, onRoomEnter, initialGame, savedYear, onP
     }
 
     function animer(instant: number) {
-      const distance = Math.min(instant - precedent, 32) * .004
+      const distance = Math.min(instant - (precedent ?? instant), 32) * .004
       precedent = instant
       const commande = [...commandes].at(-1)
-      if (commande && distance > 0) setJeu((actuel) => avancer(actuel, commande, distance))
+      if (commande && distance > 0) deplacer(commande, distance)
       animation = requestAnimationFrame(animer)
     }
 
@@ -67,7 +83,7 @@ export default function Musee({ onExit, onRoomEnter, initialGame, savedYear, onP
       window.removeEventListener('blur', vider)
       vider()
     }
-  }, [])
+  }, [appuyer, deplacer])
 
   useEffect(() => {
     dateActive.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
@@ -75,13 +91,13 @@ export default function Musee({ onExit, onRoomEnter, initialGame, savedYear, onP
   }, [jeu.escale])
 
   useEffect(() => {
-    if (epoque.year <= savedYear) return
+    if (anneeAtteinte <= savedYear) return
     let visible = true
-    onProgress(epoque.year).catch(() => {
-      if (visible) setFailedYear(epoque.year)
+    onProgress(anneeAtteinte).catch(() => {
+      if (visible) setFailedYear(anneeAtteinte)
     })
     return () => { visible = false }
-  }, [epoque.year, savedYear, onProgress, retry])
+  }, [anneeAtteinte, savedYear, onProgress, retry])
 
   const salle = epoque.year === 2019 ? 'salle-2019' : epoque.year === 2024 ? 'salle-2024' : null
 
@@ -89,7 +105,7 @@ export default function Musee({ onExit, onRoomEnter, initialGame, savedYear, onP
     <main className="museum">
       <section className="museum-game" aria-label="Jeu du Musée du temps">
         <header className="museum-header">
-          <button type="button" className="back-button" onClick={onExit}>Accueil</button>
+          <button type="button" className="back-button" onClick={() => onExit(partie)}>Accueil</button>
           <p>Musée du temps</p>
         </header>
         <ol className="museum-timeline" aria-label="Progression dans les époques">
@@ -98,9 +114,11 @@ export default function Musee({ onExit, onRoomEnter, initialGame, savedYear, onP
               key={year}
               ref={index === jeu.escale ? dateActive : null}
               aria-current={index === jeu.escale ? 'step' : undefined}
-              className={index <= jeu.escale ? 'visited' : undefined}
+              className={year <= anneeDebloquee ? 'visited' : undefined}
             >
-              <span>{year}</span>
+              <button type="button" disabled={year > anneeDebloquee} onClick={() => choisirEscale(index)}>
+                <span>{year}</span>
+              </button>
             </li>
           ))}
         </ol>
@@ -128,26 +146,26 @@ export default function Musee({ onExit, onRoomEnter, initialGame, savedYear, onP
                 onPointerUp={() => touches.current.delete(key as Direction)}
                 onLostPointerCapture={() => touches.current.delete(key as Direction)}
                 onClick={(event) => {
-                  if (event.detail === 0) setJeu((actuel) => avancer(actuel, key as Direction, .25))
+                  if (event.detail === 0) deplacer(key as Direction, .25)
                 }}
               >{symbol}</button>
             ))}
           </div>
-          {jeu.termine && <button className="back-button" type="button" onClick={() => setJeu(premiereCase(0))}>Rejouer</button>}
+          {jeu.termine && <button className="back-button" type="button" onClick={() => choisirEscale(0)}>Rejouer</button>}
         </div>
       </section>
       <section className="museum-story" ref={story} tabIndex={0} aria-labelledby="museum-epoch-title" aria-live="polite">
         <p className="museum-year">{epoque.year}{epoque.fictional || epoque.year > 2026 ? ' · Fiction' : ''}</p>
         <h1 id="museum-epoch-title">{epoque.title}</h1>
         <p className="museum-description">{epoque.description}</p>
-        {failedYear === epoque.year && epoque.year > savedYear && (
+        {failedYear === anneeAtteinte && anneeAtteinte > savedYear && (
           <p role="status">Sauvegarde indisponible. <button onClick={() => { setFailedYear(undefined); setRetry(retry + 1) }}>Réessayer</button></p>
         )}
         {salle && (
           <a className="museum-room-link" href={`#${salle}`} onClick={(event) => {
             if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
             event.preventDefault()
-            onRoomEnter(jeu, salle)
+            onRoomEnter(partie, salle)
           }}>
             Entrer dans la salle {epoque.year} <span aria-hidden="true">→</span>
           </a>

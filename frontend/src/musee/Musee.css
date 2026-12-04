@@ -63,6 +63,23 @@
 .museum-timeline li:last-child::before { width: 50%; }
 .museum-timeline .visited { color: var(--amber); }
 
+.museum-timeline button {
+  position: relative;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 2px 3px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  vertical-align: top;
+}
+
+.museum-timeline button:disabled { cursor: default; }
+.museum-timeline button:not(:disabled):hover { color: #fff5e8; }
+.museum-timeline button:focus-visible { outline-offset: -2px; }
+
 .museum-timeline span {
   position: relative;
   display: block;

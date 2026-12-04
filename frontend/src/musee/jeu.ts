@@ -21,6 +21,8 @@ export type Jeu = {
   termine: boolean
 }
 
+export type Checkpoint = { jeu: Jeu; anneeAtteinte: number }
+
 export function premiereCase(escale: number): Jeu {
   const direction: Direction = epoques[escale].tracteur.mirrorX ? 'ArrowLeft' : 'ArrowRight'
   return {
