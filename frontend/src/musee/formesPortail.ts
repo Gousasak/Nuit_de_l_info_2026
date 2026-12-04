@@ -16,7 +16,7 @@ export const formesPortail: Record<number, FormePortail> = {
   },
   2011: {
     nom: 'Arche Art déco',
-    contour: 'M-12 13V-1a12 13 0 0 1 24 0v14Z',
+    contour: 'M-13 13V1h2v-6h3v-4h3v-4H5v4h3v4h3v6h2v12Z',
     motifs: 'M-8 13V0a8 10 0 0 1 16 0v13M0-18l3 3-3 3-3-3ZM0 10V-6m0 16L-6 2m6 8 6-8',
   },
   2016: {

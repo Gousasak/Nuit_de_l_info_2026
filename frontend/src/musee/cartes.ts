@@ -11,7 +11,7 @@ export function carte({ layout, mirrorX, mirrorY }: {
   mirrorX: boolean
   mirrorY: boolean
 }, escale: number, nombreAnnexes: number) {
-  const width = 24 + Math.floor(escale / 3)
+  const width = 30 + Math.max(0, escale - 2) * 2
   const rows = Array.from({ length: 9 }, () => Array<string>(width).fill(' '))
   const ponts = pontsParPlan[layout]
 
@@ -31,6 +31,14 @@ export function carte({ layout, mirrorX, mirrorY }: {
   zone(11 + layout, 4, 12 + layout, 4, '#')
   zone(width - 5, 3, width - 5, 4, '#')
   if (escale >= 7) zone(width - 12, 6, width - 11, 6, '#')
+
+  if (escale >= 6) {
+    const milieu = Math.floor(width / 2)
+    const yPont = ponts.gauche === 5 ? 2 : 5
+    zone(milieu, 2, milieu + 1, 7, ' ')
+    zone(milieu, yPont, milieu + 1, yPont + 1)
+    zone(milieu + 4, 3, milieu + 4, 4, '#')
+  }
 
   rows[3][2] = 'S'
   const arriveeHaute = escale % 2 === 0

@@ -23,7 +23,7 @@ export const plans = epoques.map(({ year, tracteur }, escale) => {
     if (position < 0) throw new Error(`Emplacement de portail manquant en ${year}.`)
     return { ...portail, position, ...centreCase(position, plan.width) }
   })
-  return { ...plan, portails }
+  return { ...plan, portails, year }
 })
 
 export function portailAccessible(portail: Portail, anneeAtteinte: number) {

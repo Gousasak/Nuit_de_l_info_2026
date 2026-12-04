@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 import { estPraticable } from '../src/musee/cartes'
 import { epoques } from '../src/musee/epoques'
+import { formesPortail } from '../src/musee/formesPortail'
 import { avancer, directions, plans, premiereCase, type Direction } from '../src/musee/jeu'
 import type { PageId } from '../src/musee/pages'
 
@@ -26,13 +27,16 @@ function routeVersPortail(index: number, destination?: PageId) {
   throw new Error(`Portail inaccessible en ${epoques[index].year} vers ${destination ?? 'l’escale suivante'}`)
 }
 
-async function traverserPortail(page: Page, index: number, destination?: PageId) {
-  const route = routeVersPortail(index, destination)
+async function suivreRoute(page: Page, route: Direction[], dernierPas = 4) {
   for (const [etape, direction] of route.entries()) {
     const bouton = page.getByRole('button', { name: directions[direction].label, exact: true })
-    const pasAvantLePortail = etape === route.length - 1 ? 3 : 4
+    const pasAvantLePortail = etape === route.length - 1 ? dernierPas : 4
     for (let pas = 0; pas < pasAvantLePortail; pas++) await bouton.press('Enter')
   }
+}
+
+async function traverserPortail(page: Page, index: number, destination?: PageId) {
+  await suivreRoute(page, routeVersPortail(index, destination), 3)
 }
 
 async function verifierCadre(page: Page) {
@@ -85,6 +89,47 @@ test('le tracteur tourne sur place dans une zone ouverte et s’arrête au bord'
   const bord = avancer(depart, 'ArrowLeft', 10, 2006)
   expect(bord.x).toBeGreaterThanOrEqual(1.33)
   expect(bord.x).toBeLessThan(1.5)
+})
+
+test('chaque escale a sa silhouette et la traversée finale est plus longue', () => {
+  const formes = epoques.map(({ year }) => formesPortail[year].contour)
+  expect(new Set(formes).size).toBe(epoques.length)
+  expect(routeVersPortail(plans.length - 1).length).toBeGreaterThan(routeVersPortail(0).length + 10)
+})
+
+test('la caméra révèle le portail hors écran et revient vers le départ', async ({ page }) => {
+  const dernier = plans.length - 1
+  await page.setViewportSize({ width: 1680, height: 900 })
+  await page.route('**/api/v1/auth/session', (route) => route.fulfill({ json: { username: 'Camille', year: 2046 } }))
+  await page.route('**/api/v1/avatar', (route) => route.fulfill({ status: 404 }))
+  await page.goto('/#visite')
+  const carte = page.locator('svg.museum-map')
+  const portail = page.locator('.museum-door[data-destination="accueil"]')
+  await expect(portail).toHaveAttribute('data-forme', 'Supernova')
+  const lireCadrage = () => carte.evaluate((svg: SVGSVGElement) => svg.viewBox.baseVal.x)
+  const portailDansLeCadre = () => portail.evaluate((element: SVGGElement) => {
+    const cadre = element.ownerSVGElement!.getBoundingClientRect()
+    const silhouette = element.getBoundingClientRect()
+    const milieu = (silhouette.left + silhouette.right) / 2
+    return milieu >= cadre.left && milieu <= cadre.right
+  })
+
+  await verifierCadre(page)
+  const depart = await lireCadrage()
+  expect(await portailDansLeCadre()).toBe(false)
+  const route = routeVersPortail(dernier).slice(0, -1)
+  await suivreRoute(page, route)
+  expect(await lireCadrage()).toBeGreaterThan(depart)
+  expect(await portailDansLeCadre()).toBe(true)
+  await verifierCadre(page)
+
+  const retour: Record<Direction, Direction> = {
+    ArrowUp: 'ArrowDown', ArrowDown: 'ArrowUp', ArrowLeft: 'ArrowRight', ArrowRight: 'ArrowLeft',
+  }
+  await suivreRoute(page, route.toReversed().map((direction) => retour[direction]))
+  expect(await lireCadrage()).toBe(depart)
+  expect(await portailDansLeCadre()).toBe(false)
+  await verifierCadre(page)
 })
 
 test('inscription, portails, retour de salle et reprise après rechargement', async ({ page }) => {

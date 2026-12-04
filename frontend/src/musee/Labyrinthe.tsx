@@ -35,7 +35,7 @@ export default function Labyrinthe({ jeu, anneeAtteinte }: Props) {
   const id = useId()
   const svg = useRef<SVGSVGElement>(null)
   const [aspect, setAspect] = useState<number>()
-  const { cells, width, portails } = plans[jeu.escale]
+  const { cells, width, portails, year } = plans[jeu.escale]
   const { sol, bords, obstacles } = useMemo(() => dessinerPlateformes(cells, width), [cells, width])
 
   useLayoutEffect(() => {
@@ -55,13 +55,14 @@ export default function Labyrinthe({ jeu, anneeAtteinte }: Props) {
   const mapHeight = cells.length / width * cellSize
   const tx = jeu.x * cellSize
   const ty = jeu.y * cellSize
-  const cadreHauteur = mapHeight - cellSize
+  const margeVerticale = cellSize / 2
+  const hauteurUtile = mapHeight - 2 * margeVerticale
   const ratio = aspect ?? mapWidth / mapHeight
-  const cadreLargeur = cadreHauteur * ratio
-  const cadreX = cadreLargeur >= mapWidth
-    ? (mapWidth - cadreLargeur) / 2
-    : Math.max(0, Math.min(tx - cadreLargeur / 2, mapWidth - cadreLargeur))
-  const cadreY = cellSize / 2
+  // Le champ de vision reste limité sur les écrans larges pour laisser de la place à l’exploration.
+  const cadreLargeur = Math.min(hauteurUtile * ratio, 25 * cellSize)
+  const cadreHauteur = cadreLargeur / ratio
+  const cadreX = Math.max(0, Math.min(tx - cadreLargeur / 2, mapWidth - cadreLargeur))
+  const cadreY = Math.max(margeVerticale, Math.min(ty - cadreHauteur / 2, mapHeight - margeVerticale - cadreHauteur))
 
   return (
     <svg ref={svg} className="museum-map" viewBox={`${cadreX} ${cadreY} ${cadreLargeur} ${cadreHauteur}`}
@@ -101,7 +102,7 @@ export default function Labyrinthe({ jeu, anneeAtteinte }: Props) {
       <path d="M12 -4 48 -13v26L12 4Z" transform={`translate(${tx} ${ty}) rotate(${jeu.angle})`} fill={`url(#${id}-headlight)`} />
       <path d={obstacles} className="museum-platform-obstacles" fill={`url(#${id}-obstacles)`} />
       {portails.filter((portail) => portailAccessible(portail, anneeAtteinte)).map((portail) => (
-        <Portail key={portail.position} portail={portail} x={portail.x * cellSize} y={portail.y * cellSize} />
+        <Portail key={portail.position} portail={portail} annee={year} x={portail.x * cellSize} y={portail.y * cellSize} />
       ))}
       <g className="museum-tractor" transform={`translate(${tx} ${ty}) rotate(${jeu.angle})`}>
         <ellipse rx="17" ry="12" fill="#101321" opacity=".8" />
