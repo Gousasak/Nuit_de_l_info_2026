@@ -1,0 +1,6 @@
+.casino { min-height: 100dvh; padding: 28px clamp(16px, 5vw, 72px); background: radial-gradient(ellipse at 50% 35%, #35243c, #121423 65%); }
+.casino-panel { max-width: 38rem; margin: clamp(24px, 9vh, 85px) auto; padding: clamp(18px, 5vw, 45px); border: 1px solid #ffb3546b; border-radius: 12px; text-align: center; background: #101523; }
+.casino-panel h1 { margin-bottom: 12px; font-size: clamp(2rem, 6vw, 3.5rem); }
+.casino-panel p { margin-block: 12px; }
+.casino-reels { display: flex; justify-content: center; gap: 12px; margin-block: 26px; }
+.casino-reels span { display: grid; place-items: center; width: clamp(54px, 16vw, 96px); aspect-ratio: 1; border: 1px solid var(--amber); border-radius: 8px; color: var(--amber); background: #392a38; font-size: clamp(2rem, 7vw, 3.4rem); }

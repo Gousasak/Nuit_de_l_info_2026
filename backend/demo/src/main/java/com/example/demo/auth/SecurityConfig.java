@@ -62,7 +62,7 @@ class SecurityConfig {
                 .requestCache(config -> config.disable())
                 .exceptionHandling(config -> config.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .authorizeHttpRequests(config -> config
-                        .requestMatchers("/api/v1/auth/session").authenticated()
+                        .requestMatchers("/api/v1/auth/session", "/api/v1/progress").authenticated()
                         .anyRequest().permitAll())
                 .logout(config -> config
                         .logoutUrl("/api/v1/auth/logout")

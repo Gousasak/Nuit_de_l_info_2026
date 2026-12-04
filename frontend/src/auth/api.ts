@@ -5,7 +5,7 @@ export const authUnavailable = import.meta.env.DEV
   : 'Le service de connexion est momentanément indisponible.'
 
 export type Mode = 'login' | 'register'
-export type Account = { username: string }
+export type Account = { username: string; year: number }
 
 type Credentials = { username: string; password: string }
 type Csrf = { headerName: string; token: string }
@@ -28,20 +28,20 @@ export async function readSession(signal: AbortSignal): Promise<Account | null> 
   return response.json()
 }
 
-async function submit(path: Mode | 'logout', credentials?: Credentials, cancellation?: AbortSignal) {
+async function submit(path: string, method: 'POST' | 'PUT', payload?: Credentials | { year: number }, cancellation?: AbortSignal) {
   const timeout = AbortSignal.timeout(12_000)
   const signal = cancellation ? AbortSignal.any([cancellation, timeout]) : timeout
   const challenge = await fetch(`${authPath}/csrf`, { signal })
   if (!challenge.ok) throw new AuthError(challenge.status)
 
   const { headerName, token }: Csrf = await challenge.json()
-  const response = await fetch(`${authPath}/${path}`, {
-    method: 'POST',
+  const response = await fetch(path, {
+    method,
     headers: {
       [headerName]: token,
-      ...(credentials ? { 'Content-Type': 'application/json' } : {}),
+      ...(payload ? { 'Content-Type': 'application/json' } : {}),
     },
-    body: credentials ? JSON.stringify(credentials) : undefined,
+    body: payload ? JSON.stringify(payload) : undefined,
     signal,
   })
   if (!response.ok) throw new AuthError(response.status)
@@ -49,9 +49,14 @@ async function submit(path: Mode | 'logout', credentials?: Credentials, cancella
 }
 
 export async function authenticate(mode: Mode, credentials: Credentials, signal: AbortSignal): Promise<Account> {
-  return (await submit(mode, credentials, signal)).json()
+  return (await submit(`${authPath}/${mode}`, 'POST', credentials, signal)).json()
 }
 
 export async function logout() {
-  await submit('logout')
+  await submit(`${authPath}/logout`, 'POST')
+}
+
+export async function saveProgress(year: number): Promise<number> {
+  const saved: { year: number } = await (await submit('/api/v1/progress', 'PUT', { year })).json()
+  return saved.year
 }

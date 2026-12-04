@@ -1,5 +1,7 @@
 package com.example.demo.auth;
 
+import com.example.demo.progress.ProgressService;
+
 import java.security.Principal;
 import java.util.List;
 
@@ -31,14 +33,16 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api/v1/auth")
 class AuthController {
     private final AccountService accounts;
+    private final ProgressService progress;
     private final AuthenticationManager authentication;
     private final SessionAuthenticationStrategy sessionAuthentication;
     private final HttpSessionSecurityContextRepository contexts;
 
-    AuthController(AccountService accounts, AuthenticationManager authentication,
+    AuthController(AccountService accounts, ProgressService progress, AuthenticationManager authentication,
                    SessionAuthenticationStrategy sessionAuthentication,
                    HttpSessionSecurityContextRepository contexts) {
         this.accounts = accounts;
+        this.progress = progress;
         this.authentication = authentication;
         this.sessionAuthentication = sessionAuthentication;
         this.contexts = contexts;
@@ -51,7 +55,7 @@ class AuthController {
 
     @GetMapping("/session")
     AccountView session(Principal principal) {
-        return new AccountView(principal.getName());
+        return new AccountView(principal.getName(), progress.findYear(principal.getName()));
     }
 
     @PostMapping("/register")
@@ -87,7 +91,7 @@ class AuthController {
         context.setAuthentication(player);
         SecurityContextHolder.setContext(context);
         contexts.saveContext(context, request, response);
-        return new AccountView(username);
+        return new AccountView(username, progress.findYear(username));
     }
 
     record Credentials(
@@ -95,6 +99,6 @@ class AuthController {
             @NotBlank @Size(max = 128) String password) {
     }
 
-    record AccountView(String username) {
+    record AccountView(String username, int year) {
     }
 }

@@ -1,22 +1,23 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import AuthDialog from './auth/AuthDialog'
-import { authUnavailable, logout, readSession } from './auth/api'
+import { authUnavailable, logout, readSession, saveProgress } from './auth/api'
 import type { Account, Mode } from './auth/api'
 import Musee from './musee/Musee'
 import LeMur from './musee/2019'
-import type { Jeu } from './musee/jeu'
+import { premiereCase, type Jeu } from './musee/jeu'
+import Casino from './musee/2024/Casino'
 import { epoques } from './musee/epoques'
 import './App.css'
 
 const visiteHash = '#visite'
-const salleHash = '#salle-2019'
-
-type Vue = 'accueil' | 'visite' | 'salle'
+type Salle = 'salle-2019' | 'salle-2024'
+type Vue = 'accueil' | 'visite' | Salle
 type Acces = { mode: Mode; entrerApres: boolean }
 
 function vueDepuisHash(): Vue {
   if (window.location.hash === visiteHash) return 'visite'
-  if (window.location.hash === salleHash) return 'salle'
+  if (window.location.hash === '#salle-2019') return 'salle-2019'
+  if (window.location.hash === '#salle-2024') return 'salle-2024'
   return 'accueil'
 }
 
@@ -89,10 +90,10 @@ function App() {
     }
   }
 
-  function entrerSalle(jeu: Jeu) {
+  function entrerSalle(jeu: Jeu, salle: Salle) {
     setCheckpoint(jeu)
-    window.history.pushState({ depuisVisiteMusee: true }, '', salleHash)
-    setVue('salle')
+    window.history.pushState({ depuisVisiteMusee: true }, '', `#${salle}`)
+    setVue(salle)
   }
 
   function revenirMusee() {
@@ -103,12 +104,24 @@ function App() {
     window.location.hash = visiteHash
   }
 
-  if (vue === 'salle') {
+  const username = compte?.username
+  const sauvegarder = useCallback(async (year: number) => {
+    const saved = await saveProgress(year)
+    setCompte((current) => current && current.username === username
+      ? { ...current, year: Math.max(current.year, saved) }
+      : current)
+  }, [username])
+
+  if (vue === 'salle-2024') return <Casino onExit={revenirMusee} />
+
+  if (vue === 'salle-2019') {
     return <LeMur onExit={revenirMusee} />
   }
 
   if (vue === 'visite' && compte) {
-    return <Musee onExit={revenirAccueil} onRoomEnter={entrerSalle} initialGame={checkpoint} />
+    const index = Math.max(0, epoques.findIndex(({ year }) => year === compte.year))
+    return <Musee onExit={revenirAccueil} onRoomEnter={entrerSalle}
+      initialGame={checkpoint ?? premiereCase(index)} savedYear={compte.year} onProgress={sauvegarder} />
   }
 
   const dialogue: Acces | null = acces ?? (vue === 'visite' && compte === null

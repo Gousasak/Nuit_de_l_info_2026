@@ -8,12 +8,16 @@ import { avancer, directions, premiereCase, type Direction, type Jeu } from './j
 
 type Props = {
   onExit: () => void
-  onRoomEnter: (jeu: Jeu) => void
+  onRoomEnter: (jeu: Jeu, salle: 'salle-2019' | 'salle-2024') => void
+  savedYear: number
+  onProgress: (year: number) => Promise<void>
   initialGame?: Jeu
 }
 
-export default function Musee({ onExit, onRoomEnter, initialGame }: Props) {
+export default function Musee({ onExit, onRoomEnter, initialGame, savedYear, onProgress }: Props) {
   const [jeu, setJeu] = useState(() => initialGame ?? premiereCase(0))
+  const [failedYear, setFailedYear] = useState<number>()
+  const [retry, setRetry] = useState(0)
   const surface = useRef<HTMLDivElement>(null)
   const touches = useRef(new Set<Direction>())
   const story = useRef<HTMLElement>(null)
@@ -70,6 +74,17 @@ export default function Musee({ onExit, onRoomEnter, initialGame }: Props) {
     if (story.current) story.current.scrollTop = 0
   }, [jeu.escale])
 
+  useEffect(() => {
+    if (epoque.year <= savedYear) return
+    let visible = true
+    onProgress(epoque.year).catch(() => {
+      if (visible) setFailedYear(epoque.year)
+    })
+    return () => { visible = false }
+  }, [epoque.year, savedYear, onProgress, retry])
+
+  const salle = epoque.year === 2019 ? 'salle-2019' : epoque.year === 2024 ? 'salle-2024' : null
+
   return (
     <main className="museum">
       <section className="museum-game" aria-label="Jeu du Musée du temps">
@@ -122,16 +137,19 @@ export default function Musee({ onExit, onRoomEnter, initialGame }: Props) {
         </div>
       </section>
       <section className="museum-story" ref={story} tabIndex={0} aria-labelledby="museum-epoch-title" aria-live="polite">
-        <p className="museum-year">{epoque.year}{epoque.year > 2026 ? ' · Fiction' : ''}</p>
+        <p className="museum-year">{epoque.year}{epoque.fictional || epoque.year > 2026 ? ' · Fiction' : ''}</p>
         <h1 id="museum-epoch-title">{epoque.title}</h1>
         <p className="museum-description">{epoque.description}</p>
-        {epoque.year === 2019 && (
-          <a className="museum-room-link" href="#salle-2019" onClick={(event) => {
+        {failedYear === epoque.year && epoque.year > savedYear && (
+          <p role="status">Sauvegarde indisponible. <button onClick={() => { setFailedYear(undefined); setRetry(retry + 1) }}>Réessayer</button></p>
+        )}
+        {salle && (
+          <a className="museum-room-link" href={`#${salle}`} onClick={(event) => {
             if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
             event.preventDefault()
-            onRoomEnter(jeu)
+            onRoomEnter(jeu, salle)
           }}>
-            Entrer dans la salle 2019 <span aria-hidden="true">→</span>
+            Entrer dans la salle {epoque.year} <span aria-hidden="true">→</span>
           </a>
         )}
       </section>

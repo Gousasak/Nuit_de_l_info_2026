@@ -46,11 +46,11 @@ class DemoApplicationTests {
         var response = send("GET", "/api/v1/epochs", null);
         assertThat(response.statusCode()).isEqualTo(200);
         var epochs = json.readTree(response.body());
-        assertThat(epochs.size()).isEqualTo(12);
+        assertThat(epochs.size()).isEqualTo(13);
         assertThat(epochs.get(0).get("year").asInt()).isEqualTo(2006);
         assertThat(epochs.get(4).get("year").asInt()).isEqualTo(2019);
-        assertThat(epochs.get(11).get("year").asInt()).isEqualTo(2046);
-        assertThat(epochs.get(11).get("fictional").asBoolean()).isTrue();
+        assertThat(epochs.get(12).get("year").asInt()).isEqualTo(2046);
+        assertThat(epochs.get(12).get("fictional").asBoolean()).isTrue();
 
         var epoch = send("GET", "/api/v1/epochs/2006", null);
         assertThat(epoch.statusCode()).isEqualTo(200);
@@ -116,6 +116,11 @@ class DemoApplicationTests {
         assertThat(jdbc.sql("SELECT password_hash FROM accounts WHERE username_key = 'musee_2006'")
                 .query(String.class).single()).isNotBlank().isNotEqualTo("Portail-Musee-2006");
 
+        var saved = send("PUT", "/api/v1/progress", "{\"year\":2024}");
+        assertThat(saved.statusCode()).isEqualTo(200);
+        assertThat(send("PUT", "/api/v1/progress", "{\"year\":2008}").statusCode()).isEqualTo(200);
+        assertThat(send("PUT", "/api/v1/progress", "{\"year\":2007}").statusCode()).isEqualTo(400);
+
         var duplicate = send("POST", "/api/v1/auth/register", credentials.replace("Musee_2006", "musee_2006"));
         assertThat(duplicate.statusCode()).isEqualTo(409);
         assertThat(json.readTree(duplicate.body()).get("detail").asString()).isEqualTo("Ce pseudo est déjà utilisé.");
@@ -126,6 +131,7 @@ class DemoApplicationTests {
         assertThat(wrong.statusCode()).isEqualTo(401);
         var loggedIn = send("POST", "/api/v1/auth/login", credentials.replace("Musee_2006", "musee_2006"));
         assertThat(loggedIn.statusCode()).isEqualTo(200);
+        assertThat(json.readTree(loggedIn.body()).get("year").asInt()).isEqualTo(2024);
         assertThat(json.readTree(loggedIn.body()).get("username").asString()).isEqualTo("Musee_2006");
         assertThat(send("GET", "/api/v1/auth/session", null).statusCode()).isEqualTo(200);
     }

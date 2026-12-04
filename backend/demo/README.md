@@ -13,7 +13,7 @@ docker compose up -d --wait postgres
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=local
 ```
 
-Le profil `local` utilise la base `musee` sur `127.0.0.1:5432`. Le volume Compose conserve les données après l’arrêt du conteneur. Pour utiliser un PostgreSQL existant, renseigner `DB_URL` (une URL JDBC), `DB_USER` et `DB_PASSWORD`. En dehors du profil local, ces trois variables fournissent la configuration. Les migrations numérotées dans `src/main/resources/db/migration` créent le schéma et chargent les 12 escales au premier démarrage.
+Le profil `local` utilise la base `musee` sur `127.0.0.1:5432`. Le volume Compose conserve les données après l’arrêt du conteneur. Pour utiliser un PostgreSQL existant, renseigner `DB_URL` (une URL JDBC), `DB_USER` et `DB_PASSWORD`. En dehors du profil local, ces trois variables fournissent la configuration. Les migrations numérotées dans `src/main/resources/db/migration` créent le schéma et chargent les 13 escales au premier démarrage.
 
 En développement, Vite transmet `/api` à Spring Boot sur `http://127.0.0.1:8080`. `MUSEE_API_URL` permet de changer cette adresse. Pour un hébergement HTTPS, servir le front et `/api` sur la même origine. Le cookie sécurisé est activé par défaut hors du profil `local`.
 
@@ -30,6 +30,7 @@ En développement, Vite transmet `/api` à Spring Boot sur `http://127.0.0.1:808
 | POST | `/api/v1/auth/register` | Crée un compte et ouvre sa session |
 | POST | `/api/v1/auth/login` | Ouvre la session d’un compte existant |
 | POST | `/api/v1/auth/logout` | Ferme la session |
+| PUT | `/api/v1/progress` | Sauvegarde la dernière escale du compte connecté |
 
 ```sh
 curl -fsS http://127.0.0.1:8080/api/v1/epochs
