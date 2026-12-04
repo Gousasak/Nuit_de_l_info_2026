@@ -12,9 +12,9 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 @RequestMapping("/api/v1/epochs")
 class EpochController {
-    private final EpochRepository epochs;
+    private final EpochService epochs;
 
-    EpochController(EpochRepository epochs) {
+    EpochController(EpochService epochs) {
         this.epochs = epochs;
     }
 
