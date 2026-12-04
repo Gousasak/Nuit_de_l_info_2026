@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://nuit-de-l-info-2026-bqtv.onrender.com/api/:path*"
+    }
+  ]
+}
