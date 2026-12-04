@@ -1,5 +1,5 @@
 export function modifierPseudo(pseudo: string, aleatoire = Math.random): string {
-  if (aleatoire() < 1 / 5) return pseudo
+  if (aleatoire() >= 0.05) return pseudo
 
   const lettres = [...pseudo.matchAll(/[A-Za-z]/g)]
   if (lettres.length === 0) return pseudo
