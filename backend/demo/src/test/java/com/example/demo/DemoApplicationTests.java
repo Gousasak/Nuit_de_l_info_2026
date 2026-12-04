@@ -378,14 +378,26 @@ class DemoApplicationTests {
         }
 
         var krachPath = "/api/v1/economy/krach/" + UUID.randomUUID();
-        assertThat(send("PUT", krachPath, "{\"action\":\"slots\",\"stake\":11}").statusCode()).isEqualTo(400);
-        var slots = send("PUT", krachPath, "{\"action\":\"slots\",\"stake\":10}");
+        assertThat(send("PUT", krachPath, "{\"action\":\"slots\",\"stake\":0}").statusCode()).isEqualTo(400);
+        assertThat(send("PUT", krachPath, "{\"action\":\"slots\",\"stake\":10.5}").statusCode()).isEqualTo(400);
+        var slots = send("PUT", krachPath, "{\"action\":\"slots\",\"stake\":11}");
         assertThat(slots.statusCode()).isEqualTo(200);
         var round = json.readTree(slots.body());
         assertThat(round.get("result").get("values").size()).isEqualTo(3);
         assertThat(round.get("wallet").get("balance").asInt())
                 .isEqualTo(newBalance + 20 + round.get("result").get("net").asInt());
-        assertThat(json.readTree(send("PUT", krachPath, "{\"action\":\"slots\",\"stake\":10}").body())).isEqualTo(round);
+        assertThat(json.readTree(send("PUT", krachPath, "{\"action\":\"slots\",\"stake\":11}").body())).isEqualTo(round);
+
+        var customDrawPath = "/api/v1/economy/echoes/" + UUID.randomUUID() + "/stake";
+        int balance = round.get("wallet").get("balance").asInt();
+        assertThat(send("PUT", customDrawPath, "{\"stake\":" + (balance + 1) + "}").statusCode()).isEqualTo(409);
+        var customDraw = send("PUT", customDrawPath, "{\"stake\":13}");
+        assertThat(customDraw.statusCode()).isEqualTo(200);
+        var customResult = json.readTree(customDraw.body());
+        int winnings = customResult.get("winnings").asInt();
+        assertThat(winnings).isIn(0, 26, 104);
+        assertThat(customResult.get("wallet").get("balance").asInt()).isEqualTo(balance - 13 + winnings);
+        assertThat(json.readTree(send("PUT", customDrawPath, "{\"stake\":17}").body())).isEqualTo(customResult);
     }
 
     private java.net.HttpCookie sessionCookie() {

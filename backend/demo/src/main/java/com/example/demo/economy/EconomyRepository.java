@@ -69,12 +69,12 @@ class EconomyRepository {
                 .param("account", account).param("id", id).query(Draw.class).optional();
     }
 
-    void recordDraw(UUID account, UUID id, Draw draw) {
+    void recordDraw(UUID account, UUID id, Draw draw, int stake) {
         jdbc.sql("INSERT INTO echo_draws (account_id, id, symbols, winnings) VALUES (:account, :id, :symbols, :winnings)")
                 .param("account", account).param("id", id)
                 .param("symbols", draw.symbols()).param("winnings", draw.winnings()).update();
         jdbc.sql("UPDATE accounts SET jetons = jetons + :delta, wallet_version = wallet_version + 1 WHERE id = :account")
-                .param("account", account).param("delta", draw.winnings() - 1).update();
+                .param("account", account).param("delta", draw.winnings() - stake).update();
     }
 
     record Draw(String symbols, int winnings) {

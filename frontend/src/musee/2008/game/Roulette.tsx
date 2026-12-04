@@ -3,64 +3,22 @@ import {
   betWins,
   numberColor,
   payoutMultiplier,
+  ROULETTE_NUMBERS,
   spinWheel,
   type RouletteBet,
   type RouletteBetKind,
 } from './wheel'
+import StakeInput from '../../../economy/StakeInput'
+import { maximumStake, validStake } from '../../../economy/stake'
 import { formatJetons } from './format'
+import RouletteTable, { type OutsideBet } from './RouletteTable'
 
 type GameProps = {
   bankroll: number
   onBankroll: (delta: number) => void
 }
 
-type OutsideBet = {
-  kind: Exclude<RouletteBetKind, 'straight'>
-  label: string
-  hint: string
-  quip: string
-}
-
 const BETS = [10, 20, 50, 100]
-
-const OUTSIDE_BETS: OutsideBet[] = [
-  {
-    kind: 'red',
-    label: 'Rouge',
-    hint: '1:1',
-    quip: 'Les marchés montent. Ça ne dure jamais.',
-  },
-  {
-    kind: 'black',
-    label: 'Noir',
-    hint: '1:1',
-    quip: 'Les marchés tombent. Là, ça peut durer.',
-  },
-  {
-    kind: 'even',
-    label: 'Pair',
-    hint: '1:1',
-    quip: 'La parité, comme le dollar face à l’euro.',
-  },
-  {
-    kind: 'odd',
-    label: 'Impair',
-    hint: '1:1',
-    quip: 'Les chiffres impairs, comme les plans de sauvetage.',
-  },
-  {
-    kind: 'low',
-    label: 'Manque',
-    hint: '1–18',
-    quip: 'Les petites capitalisations, avant la chute.',
-  },
-  {
-    kind: 'high',
-    label: 'Passe',
-    hint: '19–36',
-    quip: 'Les grandes banques, avant la nationalisation.',
-  },
-]
 
 const BET_LABELS: Record<RouletteBetKind, string> = {
   red: 'Rouge',
@@ -72,10 +30,9 @@ const BET_LABELS: Record<RouletteBetKind, string> = {
   straight: 'Plein',
 }
 
-const WHEEL_NUMBERS = Array.from({ length: 37 }, (_, value) => value)
 const WHEEL_STEP = 100 / 37
 const WHEEL_GRADIENT = (() => {
-  const stops = WHEEL_NUMBERS.map((value) => {
+  const stops = ROULETTE_NUMBERS.map((value) => {
     const color = numberColor(value)
     const fill = color === 'red' ? '#b3261e' : color === 'black' ? '#151b20' : '#1f7a4d'
     return `${fill} ${value * WHEEL_STEP}% ${(value + 1) * WHEEL_STEP}%`
@@ -101,6 +58,8 @@ export default function Roulette({ bankroll, onBankroll }: GameProps) {
   const [message, setMessage] = useState(
     'Choisis une mise extérieure ou un numéro. Le zéro porte le nom de Lehman.',
   )
+  const maxStake = maximumStake(bankroll)
+  const canBet = validStake(bet, maxStake)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => () => {
@@ -122,7 +81,7 @@ export default function Roulette({ bankroll, onBankroll }: GameProps) {
 
   function spin() {
     if (spinning) return
-    if (bankroll < bet) {
+    if (!canBet) {
       setMessage('Fonds insuffisants. Le contribuable peut te renflouer.')
       return
     }
@@ -194,41 +153,13 @@ export default function Roulette({ bankroll, onBankroll }: GameProps) {
       </div>
 
       <div className="roulette-layout">
-        <div className="roulette-table">
-          <div className="roulette-scroll">
-            <div className="roulette-grid">
-              {WHEEL_NUMBERS.map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  className={`roulette-number ${numberColor(value)}${kind === 'straight' && number === value ? ' is-selected' : ''}`}
-                  onClick={() => chooseNumber(value)}
-                  disabled={spinning}
-                  aria-label={`Plein ${value}`}
-                  aria-pressed={kind === 'straight' && number === value}
-                >
-                  {value}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="outside-bets">
-            {OUTSIDE_BETS.map((outside) => (
-              <button
-                key={outside.kind}
-                type="button"
-                className={`outside-bet${kind === outside.kind ? ' is-selected' : ''}`}
-                onClick={() => chooseOutside(outside)}
-                disabled={spinning}
-                aria-pressed={kind === outside.kind}
-              >
-                <span>{outside.label}</span>
-                <small>{outside.hint}</small>
-              </button>
-            ))}
-          </div>
-        </div>
+        <RouletteTable
+          kind={kind}
+          number={number}
+          disabled={spinning}
+          onNumber={chooseNumber}
+          onOutside={chooseOutside}
+        />
 
         <aside className="roulette-side">
           <div className="roulette-bet">
@@ -250,13 +181,14 @@ export default function Roulette({ bankroll, onBankroll }: GameProps) {
                 {value}
               </button>
             ))}
+<StakeInput stake={bet} max={maxStake} disabled={spinning} onStake={setBet} />
           </div>
 
           <button
             type="button"
             className="btn btn--gold"
             onClick={spin}
-            disabled={spinning || bankroll < bet}
+            disabled={spinning || !canBet}
           >
             {spinning ? 'La bille tourne...' : `Lancer la bille · ${bet}`}
           </button>

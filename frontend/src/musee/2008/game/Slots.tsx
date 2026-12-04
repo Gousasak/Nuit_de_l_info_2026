@@ -6,6 +6,8 @@ import {
   slotPayout,
   type SlotSymbol,
 } from './reels'
+import StakeInput from '../../../economy/StakeInput'
+import { maximumStake, validStake } from '../../../economy/stake'
 import { formatJetons } from './format'
 
 type GameProps = {
@@ -24,6 +26,8 @@ export default function Slots({ bankroll, onBankroll }: GameProps) {
   const [message, setMessage] = useState(
     'Trois symboles. La maison ne garantit rien, surtout pas les subprimes.',
   )
+  const maxStake = maximumStake(bankroll)
+  const canBet = validStake(bet, maxStake)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => () => {
@@ -32,7 +36,7 @@ export default function Slots({ bankroll, onBankroll }: GameProps) {
 
   function spin() {
     if (spinning) return
-    if (bankroll < bet) {
+    if (!canBet) {
       setMessage('Fonds insuffisants. Le contribuable peut te renflouer.')
       return
     }
@@ -112,12 +116,13 @@ export default function Slots({ bankroll, onBankroll }: GameProps) {
                 {value}
               </button>
             ))}
+<StakeInput stake={bet} max={maxStake} disabled={spinning} onStake={setBet} />
           </div>
           <button
             type="button"
             className="btn btn--gold"
             onClick={spin}
-            disabled={spinning || bankroll < bet}
+            disabled={spinning || !canBet}
           >
             {spinning ? 'Ça tourne...' : `Tirer le levier · ${bet}`}
           </button>

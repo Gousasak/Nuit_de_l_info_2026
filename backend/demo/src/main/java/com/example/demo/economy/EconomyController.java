@@ -1,5 +1,6 @@
 package com.example.demo.economy;
 
+import java.math.BigDecimal;
 import java.security.Principal;
 import java.util.List;
 import java.util.UUID;
@@ -39,8 +40,15 @@ class EconomyController {
 
     @PutMapping("/echoes/{id}")
     EconomyService.DrawResult draw(Principal player, @PathVariable UUID id) {
-        return economy.draw(player.getName(), id);
+        return economy.draw(player.getName(), id, BigDecimal.ONE);
     }
+
+    @PutMapping("/echoes/{id}/stake")
+    EconomyService.DrawResult drawWithStake(Principal player, @PathVariable UUID id, @RequestBody DrawCommand command) {
+        return economy.draw(player.getName(), id, command.stake());
+    }
+
+    record DrawCommand(BigDecimal stake) {}
 
     @GetMapping("/krach/blackjack")
     KrachService.Round blackjack(Principal player) {

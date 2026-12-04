@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react'
+import StakeInput from '../../economy/StakeInput'
+import { maximumStake, validStake } from '../../economy/stake'
 import { AuthError } from '../../auth/api'
 import { leoMoney, playKrach, readBlackjack, type KrachCommand, type KrachResult, type Wallet } from '../../economy/api'
 import { tables, type Table } from './tables'
+import RouletteTable from './game/RouletteTable'
 import { numberColor, type RouletteBetKind } from './game/wheel'
 
 const mises = [10, 20, 50, 100]
-const paris: { id: RouletteBetKind; label: string }[] = [
-  { id: 'red', label: 'Rouge' }, { id: 'black', label: 'Noir' }, { id: 'even', label: 'Pair' },
-  { id: 'odd', label: 'Impair' }, { id: 'low', label: '1 à 18' }, { id: 'high', label: '19 à 36' },
-]
 
 type Props = {
   game: Table
@@ -32,7 +31,8 @@ export default function KrachConnecte({ game, wallet, onWallet }: Props) {
   const resultat = resultats[game]
   const actif = game === 'blackjack' && resultat?.active === true
   const suspendu = coupEnCours || !!aRetenter
-  const misePossible = wallet !== undefined && wallet.balance >= mise
+  const miseMax = maximumStake(wallet?.balance)
+  const misePossible = validStake(mise, miseMax)
   const mettreEnJeu = game === 'blackjack' ? 'Distribuer' : game === 'roulette' ? 'Lancer la bille' : 'Tirer le levier'
 
   useEffect(() => {
@@ -88,30 +88,26 @@ export default function KrachConnecte({ game, wallet, onWallet }: Props) {
         </div>
       )}
       {game === 'roulette' && resultat && (
-        <p className={`roulette-number ${numberColor(Number(resultat.values[0]))}`}>{resultat.values[0]}</p>
+        <div className="roulette-result">
+          <span>Dernier tirage</span>
+          <strong className={numberColor(Number(resultat.values[0]))}>{resultat.values[0]}</strong>
+        </div>
       )}
       {game === 'slots' && resultat && (
         <div className="krach-cartes" aria-label="Rouleaux">{resultat.values.map((value, index) => <strong key={index}>{value}</strong>)}</div>
       )}
 
       {game === 'roulette' && (
-        <div className="outside-bets" role="group" aria-label="Choisir le pari">
-          {paris.map(({ id, label }) => (
-            <button type="button" className="btn" key={id} disabled={suspendu}
-              aria-pressed={pari === id} onClick={() => setPari(id)}>{label}</button>
-          ))}
-          <label>Plein <select value={pari === 'straight' ? numero : ''} disabled={suspendu} onChange={(event) => {
-            if (event.target.value === '') {
-              setPari('red')
-              return
-            }
-            setNumero(Number(event.target.value))
+        <RouletteTable
+          kind={pari}
+          number={numero}
+          disabled={suspendu}
+          onNumber={(value) => {
+            setNumero(value)
             setPari('straight')
-          }}>
-            <option value="">Choisir un numéro</option>
-            {Array.from({ length: 37 }, (_, value) => <option value={value} key={value}>{value}</option>)}
-          </select></label>
-        </div>
+          }}
+          onOutside={({ kind }) => setPari(kind)}
+        />
       )}
 
       {game === 'blackjack' && erreurMain ? (
@@ -128,6 +124,7 @@ export default function KrachConnecte({ game, wallet, onWallet }: Props) {
               <button type="button" className="chip" key={valeur} aria-pressed={mise === valeur}
                 disabled={suspendu || wallet === undefined || wallet.balance < valeur} onClick={() => setMise(valeur)}>{valeur}</button>
             ))}
+            <StakeInput stake={mise} max={miseMax} disabled={suspendu} onStake={setMise} />
           </div>
           <button type="button" className="btn btn--gold" disabled={suspendu || !misePossible || (game === 'blackjack' && chargement)}
             onClick={() => jouer(game === 'blackjack' ? { action: 'deal', stake: mise }

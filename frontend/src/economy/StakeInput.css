@@ -1,0 +1,21 @@
+.stake-input {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.stake-input input {
+  width: 7rem;
+  padding: 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: 0.4rem;
+  background: #101523;
+  color: inherit;
+}
+
+.stake-input input:invalid:not(:disabled) {
+  border-color: #ef9090;
+}

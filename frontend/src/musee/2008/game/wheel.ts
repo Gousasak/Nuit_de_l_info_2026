@@ -2,6 +2,8 @@ export const RED_NUMBERS = new Set([
   1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36,
 ])
 
+export const ROULETTE_NUMBERS = Array.from({ length: 37 }, (_, value) => value)
+
 export type RouletteColor = 'green' | 'red' | 'black'
 
 export type RouletteBetKind = 'red' | 'black' | 'even' | 'odd' | 'low' | 'high' | 'straight'

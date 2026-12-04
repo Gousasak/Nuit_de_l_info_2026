@@ -1,5 +1,6 @@
 package com.example.demo.economy;
 
+import java.math.BigDecimal;
 import java.security.SecureRandom;
 import java.util.List;
 import java.util.UUID;
@@ -23,6 +24,7 @@ public class EconomyService {
             new Item("navette", "Navette temporelle", 300, true));
 
     private static final String ECHO_SYMBOLS = "☀☾✦";
+    private static final int MAX_STAKE = Integer.MAX_VALUE / 36;
 
     private final SecureRandom random = new SecureRandom();
     private final EconomyRepository repository;
@@ -60,24 +62,40 @@ public class EconomyService {
     }
 
     @Transactional
-    public DrawResult draw(String username, UUID id) {
+    public DrawResult draw(String username, UUID id, BigDecimal requestedStake) {
         var account = lockAccount(username);
         var draw = repository.draw(account, id).orElseGet(() -> {
-            ensureFunds(wallet(username), 1);
+            int stake = stake(username, requestedStake);
             var symbols = new StringBuilder(3);
             for (int reel = 0; reel < 3; reel++) {
                 symbols.append(ECHO_SYMBOLS.charAt(random.nextInt(ECHO_SYMBOLS.length())));
             }
-            int winnings = switch ((int) symbols.chars().distinct().count()) {
+            int multiplier = switch ((int) symbols.chars().distinct().count()) {
                 case 1 -> 8;
                 case 2 -> 2;
                 default -> 0;
             };
-            var result = new EconomyRepository.Draw(symbols.toString(), winnings);
-            repository.recordDraw(account, id, result);
+            var result = new EconomyRepository.Draw(symbols.toString(), multiplier * stake);
+            repository.recordDraw(account, id, result, stake);
             return result;
         });
         return new DrawResult(draw.symbols(), draw.winnings(), wallet(username));
+    }
+
+    int stake(String username, BigDecimal requestedStake) {
+        int stake;
+        try {
+            stake = requestedStake == null ? 0 : requestedStake.intValueExact();
+        } catch (ArithmeticException exception) {
+            throw invalidStake();
+        }
+        if (stake < 1 || stake > MAX_STAKE) throw invalidStake();
+        ensureFunds(wallet(username), stake);
+        return stake;
+    }
+
+    private static ResponseStatusException invalidStake() {
+        return new ResponseStatusException(HttpStatus.BAD_REQUEST, "Mise invalide.");
     }
 
     private void ensureFunds(Wallet wallet, int price) {

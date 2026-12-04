@@ -88,7 +88,7 @@ export default function Casino2008({ onExit, exitLabel = 'Musée', initialTable 
             {sessionReady && connected && walletFailed && !wallet && (
               <button type="button" className="btn" onClick={onRetry}>Recharger le solde</button>
             )}
-            {sessionReady && connected && wallet && wallet.balance < 10 && (
+            {sessionReady && connected && wallet && wallet.balance < 1 && (
               <p>Franchis un portail en mode Histoire pour financer une nouvelle mise.</p>
             )}
             {sessionReady && !connected && <div className="bankroll-actions">
@@ -190,7 +190,7 @@ export default function Casino2008({ onExit, exitLabel = 'Musée', initialTable 
               <span className="howto-num">02</span>
               <h3>Miser</h3>
               <p>
-                Les mises vont de 10 à 100 LeoMoney. Le blackjack paie 3:2, le plein de roulette 35:1,
+                Choisis une mise à partir de 1 LeoMoney, dans la limite de ton solde. Le blackjack paie 3:2, le plein de roulette 35:1,
                 et les rouleaux jusqu’à ×25.
               </p>
             </div>

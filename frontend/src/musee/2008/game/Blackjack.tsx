@@ -8,6 +8,8 @@ import {
   isRed,
   type Card,
 } from './cards'
+import StakeInput from '../../../economy/StakeInput'
+import { maximumStake, validStake } from '../../../economy/stake'
 import { formatJetons } from './format'
 
 type Phase = 'bet' | 'player' | 'dealer' | 'done'
@@ -50,6 +52,8 @@ export default function Blackjack({ bankroll, onBankroll }: GameProps) {
   const [result, setResult] = useState(
     'Choisis ta mise, puis distribue. Le croupier Lehman tire à 17.',
   )
+  const maxStake = maximumStake(bankroll)
+  const canBet = validStake(bet, maxStake)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => () => {
@@ -116,7 +120,7 @@ export default function Blackjack({ bankroll, onBankroll }: GameProps) {
 
   function deal() {
     if (phase === 'player' || phase === 'dealer') return
-    if (bankroll < bet) {
+    if (!canBet) {
       setResult('Fonds insuffisants. Le contribuable peut te renflouer.')
       return
     }
@@ -257,7 +261,7 @@ export default function Blackjack({ bankroll, onBankroll }: GameProps) {
         ) : phase === 'dealer' ? (
           <span className="bj-wait">Le croupier tire...</span>
         ) : (
-          <button type="button" className="btn btn--gold" onClick={deal} disabled={bankroll < bet}>
+          <button type="button" className="btn btn--gold" onClick={deal} disabled={!canBet}>
             {phase === 'done' ? 'Nouvelle main' : 'Distribuer'}
           </button>
         )}
@@ -275,6 +279,7 @@ export default function Blackjack({ bankroll, onBankroll }: GameProps) {
               {value}
             </button>
           ))}
+<StakeInput stake={bet} max={maxStake} disabled={phase === 'player' || phase === 'dealer'} onStake={setBet} />
         </div>
       </div>
     </div>

@@ -1,5 +1,6 @@
 package com.example.demo.economy;
 
+import java.math.BigDecimal;
 import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -14,7 +15,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 class KrachService {
-    private static final Set<Integer> STAKES = Set.of(10, 20, 50, 100);
     private static final Set<Integer> RED = Set.of(1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36);
     private static final List<String> SYMBOLS = List.of("🏠", "📉", "🐻", "🏦", "🪙", "💀");
     private static final List<Integer> TRIPLE = List.of(6, 8, 5, 12, 15, 25);
@@ -35,8 +35,8 @@ class KrachService {
         var account = economy.lockAccount(username);
         var result = repository.result(account, id).orElseGet(() -> {
             var next = switch (command.action() == null ? "" : command.action()) {
-                case "roulette" -> roulette(account, stake(username, command.stake()), command.bet(), command.number());
-                case "slots" -> slots(account, stake(username, command.stake()));
+                case "roulette" -> roulette(account, economy.stake(username, command.stake()), command.bet(), command.number());
+                case "slots" -> slots(account, economy.stake(username, command.stake()));
                 case "deal", "hit", "stand" -> blackjack(username, account, command);
                 default -> throw badRequest();
             };
@@ -50,14 +50,6 @@ class KrachService {
     Round blackjack(String username) {
         var account = economy.lockAccount(username);
         return new Round(repository.hand(account).map(this::publicHand).orElse(null), economy.wallet(username));
-    }
-
-    private int stake(String username, Integer stake) {
-        if (stake == null || !STAKES.contains(stake)) throw badRequest();
-        if (economy.wallet(username).balance() < stake) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Solde insuffisant.");
-        }
-        return stake;
     }
 
     private Result roulette(UUID account, int stake, String bet, Integer number) {
@@ -94,7 +86,7 @@ class KrachService {
         Hand hand;
         if ("deal".equals(command.action())) {
             if (previous != null && previous.active()) throw conflict();
-            int bet = stake(username, command.stake());
+            int bet = economy.stake(username, command.stake());
             var deck = new ArrayList<Integer>();
             for (int card = 0; card < 52; card++) deck.add(card);
             Collections.shuffle(deck, random);
@@ -158,7 +150,7 @@ class KrachService {
         return new ResponseStatusException(HttpStatus.CONFLICT, "État de la main modifié.");
     }
 
-    record Command(String action, Integer stake, String bet, Integer number) {}
+    record Command(String action, BigDecimal stake, String bet, Integer number) {}
     record Hand(List<Integer> deck, List<Integer> player, List<Integer> dealer, int bet, boolean active, int payout) {}
     record Result(List<String> values, int net, List<String> dealer, Boolean active) {}
     record Round(Result result, Wallet wallet) {}

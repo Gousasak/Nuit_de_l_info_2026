@@ -30,7 +30,7 @@ export function Resume() {
       <ul>
         <li><strong>2008 · Le Krach.</strong> Blackjack, roulette et machines à sous partagent le solde LeoMoney. La salle évoque la crise des subprimes.</li>
         <li><strong>2019 · Le Mur.</strong> Déplacez la raquette et cassez les briques. Les capsules révèlent des repères liés à l’histoire de l’Europe de l’Est et de l’Ukraine.</li>
-        <li><strong>2024 · Le Casino des échos.</strong> Un tirage coûte 1 LeoMoney. Une paire en rapporte 2 et un trio 8. Le casino propose aussi une démonstration accessible sans compte.</li>
+        <li><strong>2024 · Le Casino des échos.</strong> Tu choisis ta mise en LeoMoney. Une paire rapporte deux fois la mise et un trio huit fois la mise. Le casino propose aussi une démonstration accessible sans compte.</li>
       </ul>
     </section>
     <section aria-labelledby="summary-shop">

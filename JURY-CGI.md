@@ -12,7 +12,7 @@ Notre projet est disponible sur la [forge GitHub, branche production](https://gi
 
 **IA et algorithme.** Le jeu n’appelle aucun modèle d’IA ni API d’IA. Spring Boot tire les symboles côté serveur avec `SecureRandom`, applique la table des gains et enregistre le résultat et le solde en base. Les démonstrations sans compte utilisent un tirage local. Si le défi exige une IA intégrée à la fonctionnalité, ce critère reste à couvrir.
 
-**Autres références casino.** Le Krach propose aussi le blackjack avec un croupier nommé Lehman, la roulette « La bille de la Fed » et un renflouement « Plan Paulson » dans la démonstration. Le **Casino des échos** de 2024 propose un autre jeu de trois symboles. Un tirage coûte 1 LeoMoney et rapporte 2 pour une paire ou 8 pour un trio. Tous les soldes sont fictifs.
+**Autres références casino.** Le Krach propose aussi le blackjack avec un croupier nommé Lehman, la roulette « La bille de la Fed » et un renflouement « Plan Paulson » dans la démonstration. Le **Casino des échos** de 2024 propose un autre jeu de trois symboles. Le joueur choisit sa mise. Une paire rapporte deux fois la mise et un trio huit fois la mise. Tous les soldes sont fictifs.
 
 **Lancement.** Avec Node.js, Docker et le JDK 27, lancez `./install --frontend`, puis `./run` à la racine du projet. Ouvrez [la démo locale](http://127.0.0.1:5173/#demo). Le [README](README.md) détaille les commandes et les parcours du jury.
 

@@ -27,8 +27,10 @@ export async function equipItem(id: string): Promise<Wallet> {
   return (await submit(`${path}/equipment/${encodeURIComponent(id)}`, 'PUT')).json()
 }
 
-export async function drawEchoes(drawId: string): Promise<{ symbols: string; winnings: number; wallet: Wallet }> {
-  return (await submit(`${path}/echoes/${drawId}`, 'PUT')).json()
+export async function drawEchoes(drawId: string, stake: number): Promise<{ symbols: string; winnings: number; wallet: Wallet }> {
+  const url = `${path}/echoes/${drawId}`
+  const response = stake === 1 ? await submit(url, 'PUT') : await submit(`${url}/stake`, 'PUT', { stake })
+  return response.json()
 }
 
 const format = new Intl.NumberFormat('fr-FR')
