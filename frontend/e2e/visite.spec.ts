@@ -204,7 +204,37 @@ test('inscription, portails, retour de salle et reprise après rechargement', as
   await expect(page.getByRole('button', { name: '2020', exact: true })).toBeEnabled()
 })
 
-test('le casino lance un tirage de jetons fictifs', async ({ page }) => {
+test('le portail de 2008 ouvre Le Krach et rend le tracteur au joueur', async ({ page }) => {
+  await page.route('**/api/v1/auth/session', (route) => route.fulfill({ json: { username: 'Camille', year: 2008 } }))
+  await page.route('**/api/v1/avatar', (route) => route.fulfill({ status: 404 }))
+  await page.goto('/#visite')
+
+  const index = plans.findIndex(({ year }) => year === 2008)
+  const tracteur = page.locator('.museum-tractor')
+  const depart = await tracteur.getAttribute('transform')
+  await traverserPortail(page, index, 'salle-2008')
+  await expect(page).toHaveURL(/#salle-2008$/)
+  await expect(page.getByRole('heading', { name: 'Le Krach', exact: true })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Distribuer', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Distribuer', exact: true })).toHaveCount(0)
+  await page.getByRole('tab', { name: /Roulette/ }).click()
+  await page.getByRole('button', { name: 'Plein 7', exact: true }).click()
+  await page.getByRole('button', { name: /Lancer la bille/ }).click()
+  await expect(page.getByRole('button', { name: /Lancer la bille/ })).toBeEnabled({ timeout: 8000 })
+  await page.getByRole('tab', { name: /Machines à sous/ }).click()
+  await page.getByRole('button', { name: /Tirer le levier/ }).click()
+  await expect(page.getByRole('button', { name: /Tirer le levier/ })).toBeEnabled({ timeout: 8000 })
+
+  await page.getByRole('button', { name: 'Musée', exact: true }).click()
+  await expect(page).toHaveURL(/#visite$/)
+  await expect(page.locator('.museum-timeline [aria-current="step"]')).toHaveText('2008')
+  await expect(page.getByRole('button', { name: '2011', exact: true })).toBeDisabled()
+  await verifierCadre(page)
+  await expect(tracteur).not.toHaveAttribute('transform', depart!)
+})
+
+test('le casino de 2024 lance un tirage de jetons fictifs', async ({ page }) => {
   await page.goto('/#salle-2024')
   await expect(page.getByRole('heading', { name: 'Le Casino des échos' })).toBeVisible()
   await page.getByRole('button', { name: 'Lancer le tirage' }).click()

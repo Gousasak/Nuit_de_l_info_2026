@@ -1,6 +1,6 @@
 import { carte, centreCase, estPraticable, marqueursAnnexes } from './cartes'
 import { epoques } from './epoques'
-import { pages, type PageId, type Portail } from './pages'
+import { estSalle, pages, type Portail, type Salle } from './pages'
 
 export const directions = {
   ArrowUp: { x: 0, y: -1, label: 'Haut', symbol: '↑' },
@@ -10,7 +10,7 @@ export const directions = {
 } as const
 
 export type Direction = keyof typeof directions
-export type Sortie = Extract<PageId, 'accueil' | `salle-${string}`>
+export type Sortie = 'accueil' | Salle
 export type PortailDuPlan = Portail & { position: number; x: number; y: number }
 
 export const plans = epoques.map(({ year, tracteur }, escale) => {
@@ -84,7 +84,7 @@ export function avancer(actuel: Jeu, commande: Direction | Point, distance: numb
       portailAccessible(entree, anneeAtteinte))
     if (!portail) continue
     if (portail.sens === 'fin') return { ...actuel, x, y, angle, termine: true }
-    if (portail.cible === 'accueil' || portail.cible === 'salle-2019' || portail.cible === 'salle-2024') {
+    if (portail.cible === 'accueil' || estSalle(portail.cible)) {
       return { ...actuel, ...avant, angle, sortie: portail.cible }
     }
 

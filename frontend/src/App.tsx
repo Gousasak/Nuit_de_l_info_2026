@@ -6,22 +6,22 @@ import { readAvatar, type Avatar } from './avatar/api'
 import { authUnavailable, logout, readSession, saveProgress } from './auth/api'
 import type { Account, Mode } from './auth/api'
 import Musee from './musee/Musee'
+import Casino2008 from './musee/2008'
 import LeMur from './musee/2019'
 import { premiereCase, type Checkpoint } from './musee/jeu'
 import Casino from './musee/2024/Casino'
 import { epoques } from './musee/epoques'
+import { estSalle, type Salle } from './musee/pages'
 import './App.css'
 
 const visiteHash = '#visite'
-type Salle = 'salle-2019' | 'salle-2024'
 type Vue = 'accueil' | 'visite' | Salle
 type Acces = { mode: Mode; entrerApres: boolean }
 
 function vueDepuisHash(): Vue {
   if (window.location.hash === visiteHash || window.location.hash === '#portails') return 'visite'
-  if (window.location.hash === '#salle-2019') return 'salle-2019'
-  if (window.location.hash === '#salle-2024') return 'salle-2024'
-  return 'accueil'
+  const destination = window.location.hash.slice(1)
+  return estSalle(destination) ? destination : 'accueil'
 }
 
 function App() {
@@ -148,6 +148,7 @@ function App() {
       }} />
   )
 
+  if (vue === 'salle-2008') return <Casino2008 onExit={revenirMusee} />
   if (vue === 'salle-2024') return <Casino onExit={revenirMusee} />
 
   if (vue === 'salle-2019') {

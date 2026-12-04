@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { epoques } from './epoques'
 import Labyrinthe from './Labyrinthe'
+import { pages, type Salle } from './pages'
 import Portrait from '../avatar/Portrait'
 import type { Avatar } from '../avatar/api'
 import './Musee.css'
@@ -11,7 +12,7 @@ type Props = {
   onSettings: () => void
   avatar?: Avatar | null
   onExit: (partie: Checkpoint) => void
-  onRoomEnter: (partie: Checkpoint, salle: 'salle-2019' | 'salle-2024') => void
+  onRoomEnter: (partie: Checkpoint, salle: Salle) => void
   savedYear: number
   onProgress: (year: number) => Promise<void>
   initialGame: Checkpoint
@@ -196,7 +197,7 @@ export default function Musee({ onExit, onRoomEnter, initialGame, savedYear, onP
         {failedYear === anneeAtteinte && anneeAtteinte > savedYear && (
           <p role="status">Sauvegarde indisponible. <button onClick={() => { setFailedYear(undefined); setRetry(retry + 1) }}>Réessayer</button></p>
         )}
-        {salle && <p className="museum-room-hint">Le portail bleu mène à la salle annexe.</p>}
+        {salle && <p className="museum-room-hint">Le portail bleu mène à « {pages[salle.cible].titre} ».</p>}
       </section>
     </main>
   )

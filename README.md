@@ -105,7 +105,7 @@ plusieurs instances, mobile).
 
 ## Progression, casino et vérifications
 
-La dernière escale atteinte est enregistrée par compte. Une nouvelle visite reprend au départ de cette escale. Le casino de 2024 utilise uniquement des jetons fictifs et conserve son solde le temps de la partie.
+La dernière escale atteinte est enregistrée par compte. Une nouvelle visite reprend au départ de cette escale. En 2008, le portail bleu ouvre « Le Krach », où le blackjack, la roulette et les machines à sous partagent un capital en jetons fictifs. Le casino de 2024 conserve son propre solde le temps de la partie.
 
 Conduisez le tracteur dans les portails du labyrinthe. Le portail doré débloque l’escale suivante, les portails violets permettent de revenir en arrière et les portails bleus mènent aux salles annexes. La frise permet de revenir aux escales déjà débloquées.
 
