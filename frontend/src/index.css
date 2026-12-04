@@ -1,7 +1,22 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@theme {
+  --color-bunker: #0e100f;
+  --color-metal: #1b1c18;
+  --color-steel: #34342b;
+  --color-corrosion: #725033;
+  --color-ember: #ffae58;
+  --color-bone: #f7eedc;
+  --color-dust: #c4b8a5;
+  --font-display: Impact, Haettenschweiler, 'Arial Narrow Bold', system-ui, sans-serif;
+}
+
 :root {
   font-family: system-ui, sans-serif;
-  color: #fff5e8;
-  background: #080c17;
+  color: var(--color-bone);
+  background: var(--color-bunker);
   color-scheme: dark;
   font-synthesis: none;
   text-rendering: optimizeLegibility;

@@ -1,34 +1,45 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { preload } from 'react-dom'
+import explosion from '../assets/explosion-finale.jpg'
 import { epoques } from './epoques'
 import Labyrinthe from './Labyrinthe'
 import { pages, type Salle } from './pages'
 import Portrait from '../avatar/Portrait'
 import type { Avatar } from '../avatar/api'
+import { jetons, type Wallet } from '../economy/api'
 import './Musee.css'
 
 import { avancer, directions, plans, premiereCase, type Direction, type Checkpoint } from './jeu'
 
+const dureeFinale = 4000
+
 type Props = {
-  onSettings: () => void
+  onSettings?: () => void
   avatar?: Avatar | null
+  wallet?: Wallet
   onExit: (partie: Checkpoint) => void
   onRoomEnter: (partie: Checkpoint, salle: Salle) => void
-  savedYear: number
-  onProgress: (year: number) => Promise<void>
+  progression?: { savedYear: number; onProgress: (year: number, finale: boolean) => Promise<void> }
   initialGame: Checkpoint
 }
 
-export default function Musee({ onExit, onRoomEnter, initialGame, savedYear, onProgress, onSettings, avatar }: Props) {
+export default function Musee({ onExit, onRoomEnter, initialGame, progression, onSettings, avatar, wallet }: Props) {
   const [partie, setPartie] = useState(initialGame)
   const { jeu, anneeAtteinte } = partie
+  const { savedYear = epoques[epoques.length - 1].year, onProgress } = progression ?? {}
   const anneeDebloquee = Math.max(anneeAtteinte, savedYear)
   const [failedYear, setFailedYear] = useState<number>()
+  const [finaleSauvee, setFinaleSauvee] = useState(false)
   const [retry, setRetry] = useState(0)
   const surface = useRef<HTMLDivElement>(null)
   const touches = useRef(new Set<Direction>())
   const story = useRef<HTMLElement>(null)
   const dateActive = useRef<HTMLLIElement>(null)
+  const finale = useRef<HTMLElement>(null)
   const epoque = epoques[jeu.escale]
+  const derniereEscale = jeu.escale === epoques.length - 1
+
+  if (derniereEscale) preload(explosion, { as: 'image' })
 
   const deplacer = useCallback((commande: Parameters<typeof avancer>[1], distance: number) => {
     setPartie((actuelle) => {
@@ -55,6 +66,7 @@ export default function Musee({ onExit, onRoomEnter, initialGame, savedYear, onP
   }, [])
 
   useEffect(() => {
+    if (jeu.termine) return
     const commandes = touches.current
     const vider = () => commandes.clear()
     let animation: number
@@ -95,7 +107,7 @@ export default function Musee({ onExit, onRoomEnter, initialGame, savedYear, onP
       window.removeEventListener('keyup', relacher)
       window.removeEventListener('blur', vider)
     }
-  }, [appuyer, deplacer])
+  }, [appuyer, deplacer, jeu.termine])
 
   useEffect(() => {
     dateActive.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
@@ -112,13 +124,45 @@ export default function Musee({ onExit, onRoomEnter, initialGame, savedYear, onP
   }, [jeu, onExit, onRoomEnter, partie])
 
   useEffect(() => {
-    if (anneeAtteinte <= savedYear) return
+    if (!onProgress || (jeu.termine ? finaleSauvee : anneeAtteinte <= savedYear)) return
     let visible = true
-    onProgress(anneeAtteinte).catch(() => {
+    onProgress(anneeAtteinte, jeu.termine).then(() => {
+      if (visible && jeu.termine) setFinaleSauvee(true)
+    }).catch(() => {
       if (visible) setFailedYear(anneeAtteinte)
     })
     return () => { visible = false }
-  }, [anneeAtteinte, savedYear, onProgress, retry])
+  }, [anneeAtteinte, savedYear, onProgress, retry, jeu.termine, finaleSauvee])
+
+  useEffect(() => {
+    if (!jeu.termine) return
+    finale.current?.focus({ preventScroll: true })
+    if (onProgress && !finaleSauvee) return
+    const retour = window.setTimeout(() => {
+      onExit({ jeu: premiereCase(0), anneeAtteinte })
+    }, dureeFinale)
+    return () => window.clearTimeout(retour)
+  }, [jeu.termine, anneeAtteinte, onExit, onProgress, finaleSauvee])
+
+  const sauvegardeEchouee = failedYear === anneeAtteinte && (jeu.termine ? !finaleSauvee : anneeAtteinte > savedYear)
+  const retenter = () => {
+    setFailedYear(undefined)
+    setRetry((value) => value + 1)
+  }
+
+  if (jeu.termine) {
+    return (
+      <main className="museum-finale" ref={finale} tabIndex={-1} aria-labelledby="museum-finale-title">
+        <img src={explosion} alt="Le dernier portail éclate dans une lueur orange et violette." />
+        <div className="museum-finale-message">
+          <h1 id="museum-finale-title">Jeu terminé</h1>
+          {sauvegardeEchouee
+            ? <p role="status">Sauvegarde indisponible. <button className="back-button" onClick={retenter}>Réessayer</button></p>
+            : <p>{onProgress && !finaleSauvee ? 'Sauvegarde en cours…' : 'Retour au menu principal…'}</p>}
+        </div>
+      </main>
+    )
+  }
 
   const salle = plans[jeu.escale].portails.find((portail) => portail.sens === 'annexe')
 
@@ -128,14 +172,15 @@ export default function Musee({ onExit, onRoomEnter, initialGame, savedYear, onP
         <header className="museum-header">
           <button type="button" className="back-button" onClick={() => onExit(partie)}>Accueil</button>
           <div className="museum-account">
-            {avatar && <p className="player-badge"><Portrait avatar={avatar} />{avatar.name}</p>}
-            <button type="button" className="back-button" onClick={() => {
+            {wallet && <span className="wallet-balance" aria-label="Solde">{jetons(wallet.balance)}</span>}
+            {avatar && <div className="player-badge"><Portrait avatar={avatar} />{avatar.name}</div>}
+            {onSettings && <button type="button" className="back-button" onClick={() => {
               touches.current.clear()
               onSettings()
-            }}>Paramètres</button>
+            }}>Paramètres</button>}
           </div>
         </header>
-        <ol className="museum-timeline" aria-label="Progression dans les époques">
+        <ol className="museum-timeline" aria-label={progression ? 'Progression dans les époques' : 'Choisir une époque'}>
           {epoques.map(({ year }, index) => (
             <li
               key={year}
@@ -150,20 +195,18 @@ export default function Musee({ onExit, onRoomEnter, initialGame, savedYear, onP
           ))}
         </ol>
         <div className="museum-playfield" ref={surface} tabIndex={0} aria-label="Labyrinthe" aria-describedby="museum-controls">
-          <Labyrinthe jeu={jeu} anneeAtteinte={anneeDebloquee} />
-          {(jeu.escale > 0 || jeu.termine) && (
-            <div className="museum-transition" key={jeu.termine ? 'fin' : jeu.escale} aria-hidden="true">
-              {jeu.termine ? 'Fin du voyage' : epoque.year}
+          <Labyrinthe jeu={jeu} anneeAtteinte={anneeDebloquee} vehicle={wallet?.vehicle} />
+          {jeu.escale > 0 && (
+            <div className="museum-transition" key={jeu.escale} aria-hidden="true">
+              {epoque.year}
             </div>
           )}
         </div>
         <div className="museum-controls">
-          <p id="museum-controls">{jeu.termine
-            ? 'Parcours terminé.'
-            : epoque.year === epoques.at(-1)?.year
-              ? 'Conduisez jusqu’au portail corail pour terminer le voyage.'
-              : 'Conduisez avec les flèches. Le portail doré mène à l’escale suivante.'}</p>
-          <div className="museum-pad" role="group" aria-label="Commandes du tracteur">
+          <p id="museum-controls">{derniereEscale
+            ? 'Conduisez jusqu’au portail corail pour terminer le voyage.'
+            : 'Conduisez avec les flèches. Le portail doré mène à l’escale suivante.'}</p>
+          <div className="museum-pad" role="group" aria-label="Commandes du véhicule">
             {Object.entries(directions).map(([key, { label, symbol }]) => (
               <button
                 type="button"
@@ -182,7 +225,6 @@ export default function Musee({ onExit, onRoomEnter, initialGame, savedYear, onP
               >{symbol}</button>
             ))}
           </div>
-          {jeu.termine && <button className="back-button" type="button" onClick={() => choisirEscale(0)}>Rejouer</button>}
         </div>
       </section>
       <section className="museum-story" ref={story} tabIndex={0} aria-labelledby="museum-epoch-title">
@@ -194,8 +236,8 @@ export default function Musee({ onExit, onRoomEnter, initialGame, savedYear, onP
           <p>{epoque.description}</p>
           {epoque.explications.map((paragraphe) => <p key={paragraphe}>{paragraphe}</p>)}
         </div>
-        {failedYear === anneeAtteinte && anneeAtteinte > savedYear && (
-          <p role="status">Sauvegarde indisponible. <button onClick={() => { setFailedYear(undefined); setRetry(retry + 1) }}>Réessayer</button></p>
+        {sauvegardeEchouee && (
+          <p role="status">Sauvegarde indisponible. <button onClick={retenter}>Réessayer</button></p>
         )}
         {salle && <p className="museum-room-hint">Le portail bleu mène à « {pages[salle.cible].titre} ».</p>}
       </section>

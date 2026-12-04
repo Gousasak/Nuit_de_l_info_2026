@@ -1,8 +1,5 @@
 package com.example.demo.auth;
 
-import com.example.demo.characters.Avatar;
-import com.example.demo.characters.AvatarService;
-
 import java.util.Locale;
 
 import org.springframework.security.core.userdetails.User;
@@ -17,21 +14,10 @@ import org.springframework.transaction.annotation.Transactional;
 class AccountService implements UserDetailsService {
     private final AccountRepository accounts;
     private final PasswordEncoder passwords;
-    private final AvatarService avatars;
 
-    AccountService(AccountRepository accounts, PasswordEncoder passwords, AvatarService avatars) {
+    AccountService(AccountRepository accounts, PasswordEncoder passwords) {
         this.accounts = accounts;
         this.passwords = passwords;
-        this.avatars = avatars;
-    }
-
-    @Transactional
-    public boolean register(String username, String password, Avatar avatar) {
-        if (!accounts.insert(username, key(username), passwords.encode(password))) return false;
-        if (avatar != null) {
-            avatars.save(username, avatar).orElseThrow(() -> new IllegalStateException("Avatar non enregistré."));
-        }
-        return true;
     }
 
     @Transactional
@@ -48,14 +34,15 @@ class AccountService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String username) {
         return accounts.findByUsernameKey(key(username))
+                .filter(account -> accounts.active(account.username()))
                 .map(account -> User.withUsername(account.username())
                         .password(account.passwordHash())
-                        .roles("PLAYER")
+                        .roles(account.administrator() ? new String[]{"PLAYER", "ADMIN"} : new String[]{"PLAYER"})
                         .build())
                 .orElseThrow(() -> new UsernameNotFoundException("Compte introuvable."));
     }
 
-    private static String key(String username) {
+    static String key(String username) {
         return username.toLowerCase(Locale.ROOT);
     }
 }

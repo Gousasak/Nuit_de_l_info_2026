@@ -1,7 +1,7 @@
 import BrickBreaker, { BonusCodex } from './game/BrickBreaker'
 import './le-mur.css'
 
-export default function LeMur({ onExit }: { onExit?: () => void }) {
+export default function LeMur({ onExit, exitLabel = 'Musée' }: { onExit?: () => void; exitLabel?: string }) {
   return (
     <div className="ukraine-2019">
       <div className="page">
@@ -10,7 +10,7 @@ export default function LeMur({ onExit }: { onExit?: () => void }) {
         <header className="museum-bar">
           {onExit && (
             <button type="button" className="museum-back" onClick={onExit}>
-              <span aria-hidden="true">←</span> Musée
+              <span aria-hidden="true">←</span> {exitLabel}
             </button>
           )}
           <span className="museum-mark">

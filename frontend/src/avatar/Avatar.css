@@ -1,4 +1,5 @@
 .avatar-portrait {
+  display: block;
   position: relative;
   width: 100%;
   aspect-ratio: 1;
@@ -23,12 +24,12 @@
 .avatar-glasses { inset: 35% 7% 42%; border-radius: 35%; background: linear-gradient(90deg, #261e33c0 44%, transparent 44% 56%, #261e33c0 56%); border-block: 1px solid #30253b; }
 .avatar-cap { inset: 10% 27% 68% 24%; background: var(--outfit); border-radius: 100% 100% 12% 12%; box-shadow: .2em .16em #281b2d; }
 
-.settings-dialog { width: min(45rem, calc(100% - 24px)); }
+.settings-dialog.auth-dialog { width: min(45rem, calc(100% - 24px)); }
 .settings-dialog .auth-panel { padding-top: 56px; }
 .settings-avatar-layout { display: grid; grid-template-columns: minmax(100px, 1fr) minmax(0, 1.65fr); align-items: start; gap: clamp(14px, 3vw, 28px); }
 .settings-preview { display: grid; gap: 12px; text-align: center; overflow-wrap: anywhere; }
 .settings-fields { display: grid; gap: 12px; min-width: 0; padding: 0; border: 0; margin: 0; }
-.settings-fields select { width: 100%; min-height: 42px; padding: 8px; border: 1px solid #b1abc167; border-radius: 6px; background: #080c17; color: #fff5e8; font: inherit; }
+.settings-fields select { width: 100%; min-height: 42px; padding: 8px; border: 1px solid var(--color-corrosion); background: var(--color-bunker); color: #fff5e8; font: inherit; }
 .settings-fields label { min-width: 0; }
 .settings-colors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; font-size: .875rem; }
 .settings-colors input[type='color'] { padding: 4px; cursor: pointer; }

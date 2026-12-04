@@ -1,6 +1,7 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { plans, portailAccessible, type Jeu } from './jeu'
 import Portail from './Portail'
+import Vehicle from '../economy/Vehicle'
 import './Portails.css'
 
 const cellSize = 42
@@ -8,6 +9,7 @@ const cellSize = 42
 type Props = {
   jeu: Jeu
   anneeAtteinte: number
+  vehicle?: string
 }
 
 function dessinerPlateformes(cells: string, width: number) {
@@ -31,7 +33,7 @@ function dessinerPlateformes(cells: string, width: number) {
   return { sol: sol.join(' '), bords: bords.join(' '), obstacles: obstacles.join(' ') }
 }
 
-export default function Labyrinthe({ jeu, anneeAtteinte }: Props) {
+export default function Labyrinthe({ jeu, anneeAtteinte, vehicle }: Props) {
   const id = useId()
   const svg = useRef<SVGSVGElement>(null)
   const [aspect, setAspect] = useState<number>()
@@ -68,48 +70,46 @@ export default function Labyrinthe({ jeu, anneeAtteinte }: Props) {
     <svg ref={svg} className="museum-map" viewBox={`${cadreX} ${cadreY} ${cadreLargeur} ${cadreHauteur}`}
       preserveAspectRatio="xMidYMid meet" aria-hidden="true">
       <defs>
-        <pattern id={`${id}-stars`} width="237" height="139" patternUnits="userSpaceOnUse">
-          <path d="M12 30h1m123 51h1m60 36h1M90 14h1m56 99h1m70-60h1M42 111h1m28-57h1m113-2h1"
-            stroke="#adc7ff" strokeLinecap="round" opacity=".48" />
-          <path d="M44 21h6m-3-3v6m148 8h4m-2-2v4" stroke="#cec5ff" opacity=".55" />
-          <circle cx="109" cy="106" r="1.7" fill="#ace9ff" />
-          <circle cx="20" cy="75" r="1.1" fill="#d4b8ff" />
+        <pattern id={`${id}-grid`} width="84" height="84" patternUnits="userSpaceOnUse">
+          <path d="M0 .5H84M.5 0V84" stroke="#b28861" opacity=".17" />
+          <path d="M42 39v6m-3-3h6" stroke="#b28861" opacity=".34" />
+        </pattern>
+        <pattern id={`${id}-panels`} width={cellSize} height={cellSize} patternUnits="userSpaceOnUse">
+          <path d="M0 .5H42M.5 0V42" stroke="#ac8b65" opacity=".25" />
+          <path d="M4 4h3m-3 0v3m34 31h-3m3 0v-3" stroke="#deab73" opacity=".35" />
         </pattern>
         <linearGradient id={`${id}-obstacles`} x2="0" y2="100%">
-          <stop stopColor="#515477" />
-          <stop offset=".25" stopColor="#2b3455" />
-          <stop offset="1" stopColor="#11192f" />
+          <stop stopColor="#716451" />
+          <stop offset=".25" stopColor="#464032" />
+          <stop offset="1" stopColor="#26231d" />
         </linearGradient>
         <linearGradient id={`${id}-floor`} x2="0" y2="100%">
-          <stop stopColor="#253450" />
-          <stop offset=".42" stopColor="#202746" />
-          <stop offset="1" stopColor="#161d35" />
+          <stop stopColor="#332d23" />
+          <stop offset=".42" stopColor="#272820" />
+          <stop offset="1" stopColor="#20201a" />
         </linearGradient>
         <linearGradient id={`${id}-rim`}>
-          <stop stopColor="#83dcff" />
-          <stop offset=".48" stopColor="#8975ff" />
-          <stop offset="1" stopColor="#6ac6f8" />
+          <stop stopColor="#a37648" />
+          <stop offset=".48" stopColor="#e9a963" />
+          <stop offset="1" stopColor="#875538" />
         </linearGradient>
         <linearGradient id={`${id}-headlight`}>
           <stop stopColor="#ffe1a0" stopOpacity=".38" />
           <stop offset="1" stopColor="#ffe1a0" stopOpacity="0" />
         </linearGradient>
       </defs>
-      <rect x={cadreX} width={cadreLargeur} height={mapHeight} fill={`url(#${id}-stars)`} />
-      <path d={sol} transform="translate(0 10)" fill="#10142a" stroke="#29365c" strokeWidth="1.5" />
+      <rect x={cadreX} width={cadreLargeur} height={mapHeight} fill={`url(#${id}-grid)`} />
+      <path d={sol} transform="translate(0 8)" fill="#12110e" stroke="#523922" strokeWidth="1.5" />
       <path d={sol} fill={`url(#${id}-floor)`} />
+      <path d={sol} fill={`url(#${id}-panels)`} />
       <path d={bords} className="museum-platform-rim" stroke={`url(#${id}-rim)`} />
       <path d="M12 -4 48 -13v26L12 4Z" transform={`translate(${tx} ${ty}) rotate(${jeu.angle})`} fill={`url(#${id}-headlight)`} />
       <path d={obstacles} className="museum-platform-obstacles" fill={`url(#${id}-obstacles)`} />
       {portails.filter((portail) => portailAccessible(portail, anneeAtteinte)).map((portail) => (
         <Portail key={portail.position} portail={portail} annee={year} x={portail.x * cellSize} y={portail.y * cellSize} />
       ))}
-      <g className="museum-tractor" transform={`translate(${tx} ${ty}) rotate(${jeu.angle})`}>
-        <ellipse rx="17" ry="12" fill="#101321" opacity=".8" />
-        <path d="M-14 -8h7v4h-7zm0 12h7v4h-7zM8 -6h6v4H8zm0 8h6v4H8z" fill="#10111d" stroke="#9692a9" />
-        <rect x="-12" y="-5" width="25" height="10" rx="3" fill="#f3a347" stroke="#ffe0a2" />
-        <rect x="-9" y="-4" width="8" height="8" rx="2" fill="#294968" />
-        <path d="M-8 -2h4M10 -3v6" stroke="#fff4b1" strokeWidth="1.5" strokeLinecap="round" />
+      <g className="museum-tractor" data-vehicle={vehicle ?? 'tracteur-classique'} transform={`translate(${tx} ${ty}) rotate(${jeu.angle})`}>
+        <Vehicle vehicle={vehicle} />
       </g>
     </svg>
   )

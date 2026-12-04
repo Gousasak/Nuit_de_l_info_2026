@@ -11,7 +11,7 @@ public class AvatarService {
         this.avatars = avatars;
     }
 
-    Optional<Avatar> find(String username) {
+    public Optional<Avatar> find(String username) {
         return avatars.find(username);
     }
 

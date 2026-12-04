@@ -32,7 +32,8 @@ fi
 backend_ready() {
   local status
   status=$(curl --silent --max-time 2 --output /dev/null --write-out '%{http_code}' "$api_url/api/v1/progress") &&
-    [[ "$status" == 401 ]]
+    [[ "$status" == 401 ]] &&
+    curl --silent --fail --max-time 2 --output /dev/null "$api_url/api/v1/economy/catalog"
 }
 
 reuse_frontend() {
@@ -40,6 +41,10 @@ reuse_frontend() {
   for url in http://127.0.0.1:5173 http://localhost:5173; do
     page=$(curl --silent --fail --max-time 2 "$url/" || true)
     [[ "$page" == *'<title>Musée du temps'* ]] || continue
+    if [[ "$page" == *'/src/main.tsx'* ]] &&
+      ! curl --silent --fail --max-time 2 --output /dev/null "$url/src/index.css?direct"; then
+      continue
+    fi
     status=$(curl --silent --max-time 2 --output /dev/null --write-out '%{http_code}' "$url/api/v1/auth/session" || true)
     [[ "$status" == 401 ]] || continue
     frontend_url=$url
@@ -101,7 +106,7 @@ supervise() {
 if ! backend_ready; then
   session_status=$(curl --silent --max-time 2 --output /dev/null --write-out '%{http_code}' "$api_url/api/v1/auth/session" || true)
   if [[ "$session_status" == 401 ]]; then
-    printf 'Le backend actif sur %s ne fournit pas la sauvegarde. Relancez Spring Boot pour charger la version actuelle.\n' "$api_url" >&2
+    printf 'Le backend actif sur %s ne fournit pas toutes les fonctions du musée. Relancez Spring Boot pour charger cette version.\n' "$api_url" >&2
     exit 1
   fi
   if [[ "$api_url" != http://127.0.0.1:8080 ]]; then

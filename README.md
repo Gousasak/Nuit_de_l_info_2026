@@ -105,8 +105,19 @@ plusieurs instances, mobile).
 
 ## Progression, casino et vérifications
 
-La dernière escale atteinte est enregistrée par compte. Une nouvelle visite reprend au départ de cette escale. En 2008, le portail bleu ouvre « Le Krach », où le blackjack, la roulette et les machines à sous partagent un capital en jetons fictifs. Le casino de 2024 conserve son propre solde le temps de la partie.
+En mode Histoire, chaque niveau terminé rapporte 100 jetons lors du premier passage de son portail de sortie, jusqu’au portail final de 2046. Le compte conserve la dernière escale atteinte, les jetons, les achats et l’équipement. Réinitialiser l’histoire permet de rejouer les niveaux en conservant les récompenses déjà obtenues.
+
+Le solde du compte sert aux tirages du **Casino des échos** (2024) et aux achats de la **Boutique**, accessible depuis le menu principal. La boutique propose des tenues, un tracteur Menthe, un buggy et une navette. On peut rééquiper un article acheté gratuitement. Le blackjack, la roulette et les machines à sous du **Krach** (2008) utilisent le capital fictif de leur partie.
 
 Conduisez le tracteur dans les portails du labyrinthe. Le portail doré débloque l’escale suivante, les portails violets permettent de revenir en arrière et les portails bleus mènent aux salles annexes. La frise permet de revenir aux escales déjà débloquées.
 
 GitHub Actions lance les builds du front et du bundle « Le Mur », le lint, les tests PostgreSQL et les tests Playwright sur les PR. Pour lancer Playwright localement, démarrer une base PostgreSQL de test, puis exécuter `npm run build`, `npx playwright install chromium` et `npx playwright test` depuis `frontend/`. Playwright démarre Spring Boot et Vite sur des ports réservés au test. Le test crée un compte dans la base utilisée. Les variables `DB_URL`, `DB_USER` et `DB_PASSWORD` permettent de pointer vers une base dédiée.
+
+## Cycle de vie des comptes
+
+- L’inscription enregistre une demande et l’apparence choisie. Le musée crée le compte seulement après l’acceptation. Le rôle administrateur décide dans **Paramètres → Demandes**. Une demande mise en pause doit être reprise avant une décision finale.
+- La fenêtre de suivi actualise l’état toutes les deux secondes et annonce les changements. Le demandeur peut rouvrir le suivi depuis **Connexion**, ou saisir à nouveau ses identifiants depuis un autre navigateur. Après validation, le récapitulatif est disponible pour l’administrateur dans la liste des demandes et présenté au joueur avec le guide à sa première connexion.
+- Dans **Paramètres → Fermeture**, le joueur fixe une échéance modifiable ou annulable. Le musée dépose un rappel dans l’application environ 24 heures avant l’échéance. L’accès expire à l’échéance et le traitement périodique révoque les sessions. La conservation standard efface les données à la fermeture. La conservation longue permet de se reconnecter uniquement pour télécharger le profil et la progression durant 30 jours, puis les données sont effacées automatiquement. Les demandes refusées sont supprimées après 30 jours et les demandes sans décision après 90 jours d’inactivité.
+- Les messages restent dans l’application. Le parcours réutilise les dialogues, formulaires et commandes natifs pour conserver la navigation clavier. Le focus signale les nouvelles étapes et les statuts sont annoncés aux lecteurs d’écran.
+
+Pour créer le premier administrateur, renseignez `MUSEUM_ADMIN_USERNAME` et `MUSEUM_ADMIN_PASSWORD` avant de lancer le serveur. Le mot de passe doit contenir 12 à 128 caractères. Au démarrage, le serveur crée ce compte administrateur s’il est absent. Le secret fourni sert à cette création initiale. Un pseudo déjà attribué à un joueur ou à une demande doit être remplacé par un pseudo disponible. Retirez les variables d’amorçage une fois le compte créé et utilisez l’onglet **Mot de passe** pour le modifier.

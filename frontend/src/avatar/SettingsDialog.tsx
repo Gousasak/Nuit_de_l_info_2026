@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { AuthError } from '../auth/api'
+import { AuthError, type AccountTimeline } from '../auth/api'
+import { ClosureForm, RequestReview } from '../auth/AccountManagement'
 import { changePassword, initialAvatar, saveAvatar, type Avatar } from './api'
 import AvatarEditor from './AvatarEditor'
 
 type Props = {
   username: string
+  administrator?: boolean
+  timeline?: AccountTimeline
+  onTimelineChange: (timeline: AccountTimeline) => void
   avatar: Avatar | null | undefined
   loadFailed: boolean
   onRetry: () => void
@@ -13,10 +17,10 @@ type Props = {
   onPasswordChanged: () => void
 }
 
-export default function SettingsDialog({ username, avatar, loadFailed, onRetry, onClose, onSave, onPasswordChanged }: Props) {
+export default function SettingsDialog({ username, administrator, timeline, onTimelineChange, avatar, loadFailed, onRetry, onClose, onSave, onPasswordChanged }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const request = useRef<AbortController | null>(null)
-  const [tab, setTab] = useState<'avatar' | 'password'>('avatar')
+  const [tab, setTab] = useState<'avatar' | 'password' | 'closure' | 'review'>('avatar')
   const [draft, setDraft] = useState<Avatar>()
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
@@ -85,10 +89,15 @@ export default function SettingsDialog({ username, avatar, loadFailed, onRetry, 
         <div className="auth-modes" role="group" aria-label="Paramètres">
           <button type="button" aria-pressed={tab === 'avatar'} disabled={pending} onClick={() => selectTab('avatar')}>Personnage</button>
           <button type="button" aria-pressed={tab === 'password'} disabled={pending} onClick={() => selectTab('password')}>Mot de passe</button>
+          {administrator
+            ? <button type="button" aria-pressed={tab === 'review'} disabled={pending} onClick={() => selectTab('review')}>Demandes</button>
+            : <button type="button" aria-pressed={tab === 'closure'} disabled={pending} onClick={() => selectTab('closure')}>Fermeture</button>}
         </div>
-        <h2 id="settings-title">{tab === 'password' ? 'Modifier le mot de passe' : avatar ? 'Modifier mon personnage' : 'Créer mon personnage'}</h2>
+        <h2 id="settings-title">{tab === 'review' ? 'Gérer les demandes' : tab === 'closure' ? 'Fermer mon compte' : tab === 'password' ? 'Modifier le mot de passe' : avatar ? 'Modifier mon personnage' : 'Créer mon personnage'}</h2>
 
-        {tab === 'avatar' && avatar === undefined ? (
+        {tab === 'closure' ? <ClosureForm timeline={timeline} onChange={onTimelineChange} />
+          : tab === 'review' ? <RequestReview />
+          : tab === 'avatar' && avatar === undefined ? (
           loadFailed
             ? <p role="status">Personnage indisponible. <button type="button" className="back-button" onClick={onRetry}>Réessayer</button></p>
             : <p role="status">Chargement du personnage…</p>

@@ -1,6 +1,10 @@
 package com.example.demo.auth;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Bean;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -54,15 +58,48 @@ class SecurityConfig {
     }
 
     @Bean
+    ApplicationRunner provisionAdministrator(JdbcClient jdbc, PasswordEncoder passwords,
+            @Value("${MUSEUM_ADMIN_USERNAME:}") String username,
+            @Value("${MUSEUM_ADMIN_PASSWORD:}") String password) {
+        return args -> {
+            if (username.isBlank() && password.isEmpty()) return;
+            if (!username.matches("[A-Za-z0-9_-]{3,24}") || password.length() < 12 || password.length() > 128) {
+                throw new IllegalStateException("Renseignez un pseudo valide et un mot de passe administrateur de 12 à 128 caractères.");
+            }
+            var key = AccountService.key(username);
+            jdbc.sql("""
+                    INSERT INTO accounts (id, username, username_key, password_hash, administrator)
+                    SELECT :id, :username, :key, :hash, true
+                    WHERE NOT EXISTS (SELECT 1 FROM account_requests WHERE username_key = :key)
+                    ON CONFLICT (username_key) DO NOTHING
+                    """).param("id", java.util.UUID.randomUUID()).param("username", username).param("key", key)
+                    .param("hash", passwords.encode(password)).update();
+            if (!jdbc.sql("SELECT EXISTS (SELECT 1 FROM accounts WHERE username_key = :key AND administrator)")
+                    .param("key", key).query(Boolean.class).single()) {
+                throw new IllegalStateException("Le pseudo administrateur est déjà réservé.");
+            }
+        };
+    }
+
+    @Bean
     SecurityFilterChain apiSecurity(HttpSecurity http, HttpSessionSecurityContextRepository contexts,
-                                    HttpSessionCsrfTokenRepository csrfTokens) throws Exception {
+                                    HttpSessionCsrfTokenRepository csrfTokens, AccountRepository accounts) throws Exception {
         return http
                 .securityContext(config -> config.securityContextRepository(contexts))
                 .csrf(config -> config.csrfTokenRepository(csrfTokens))
                 .requestCache(config -> config.disable())
                 .exceptionHandling(config -> config.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .authorizeHttpRequests(config -> config
-                        .requestMatchers("/api/v1/auth/session", "/api/v1/auth/password", "/api/v1/progress", "/api/v1/avatar").authenticated()
+                        .requestMatchers("/api/v1/auth/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/v1/economy/catalog").permitAll()
+                        .requestMatchers("/api/v1/auth/session", "/api/v1/auth/password", "/api/v1/auth/closure",
+                                "/api/v1/auth/welcome", "/api/v1/progress", "/api/v1/avatar", "/api/v1/economy/**")
+                        .access((authentication, context) -> {
+                            var player = authentication.get();
+                            return new AuthorizationDecision(player.getAuthorities().stream()
+                                    .anyMatch(role -> role.getAuthority().equals("ROLE_PLAYER"))
+                                    && accounts.active(player.getName()));
+                        })
                         .anyRequest().permitAll())
                 .logout(config -> config
                         .logoutUrl("/api/v1/auth/logout")

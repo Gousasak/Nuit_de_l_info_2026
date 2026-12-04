@@ -3,20 +3,17 @@ import Blackjack from './game/Blackjack'
 import Roulette from './game/Roulette'
 import Slots from './game/Slots'
 import { formatJetons } from './game/format'
+import { tables, type Table } from './tables'
 import './casino2008.css'
 
-const GAMES = [
-  { id: 'blackjack', label: 'Blackjack', hint: 'Lehman distribue' },
-  { id: 'roulette', label: 'Roulette', hint: 'La bille de la Fed' },
-  { id: 'slots', label: 'Machines à sous', hint: 'Le bonneteau des subprimes' },
-] as const
-
-type GameId = (typeof GAMES)[number]['id']
-
-export default function Casino2008({ onExit }: { onExit?: () => void }) {
+export default function Casino2008({ onExit, exitLabel = 'Musée', initialTable = 'blackjack' }: {
+  onExit?: () => void
+  exitLabel?: string
+  initialTable?: Table
+}) {
   const [bankroll, setBankroll] = useState(500)
   const [bailouts, setBailouts] = useState(0)
-  const [game, setGame] = useState<GameId>('blackjack')
+  const [game, setGame] = useState(initialTable)
 
   const changeBankroll = useCallback((delta: number) => {
     setBankroll((current) => Math.max(0, current + delta))
@@ -34,7 +31,7 @@ export default function Casino2008({ onExit }: { onExit?: () => void }) {
         <header className="museum-bar">
           {onExit && (
             <button type="button" className="museum-back" onClick={onExit}>
-              <span aria-hidden="true">←</span> Musée
+              <span aria-hidden="true">←</span> {exitLabel}
             </button>
           )}
           <span className="museum-mark">
@@ -93,7 +90,7 @@ export default function Casino2008({ onExit }: { onExit?: () => void }) {
           </section>
 
           <nav className="game-tabs" role="tablist" aria-label="Tables du casino">
-            {GAMES.map((entry) => (
+            {tables.map((entry) => (
               <button
                 key={entry.id}
                 type="button"

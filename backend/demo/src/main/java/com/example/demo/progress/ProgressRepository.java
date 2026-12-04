@@ -5,6 +5,8 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 class ProgressRepository {
+    static final int FIRST_YEAR = 2006;
+    static final int LAST_YEAR = 2046;
     private final JdbcClient jdbc;
 
     ProgressRepository(JdbcClient jdbc) {
@@ -15,7 +17,7 @@ class ProgressRepository {
         return jdbc.sql("""
                 SELECT p.year FROM visit_progress p JOIN accounts a ON a.id = p.account_id
                 WHERE a.username_key = lower(:username COLLATE "C")
-                """).param("username", username).query(Integer.class).optional().orElse(2006);
+                """).param("username", username).query(Integer.class).optional().orElse(FIRST_YEAR);
     }
 
     int saveYear(String username, int year) {
@@ -27,5 +29,12 @@ class ProgressRepository {
                 RETURNING year
                 """).param("username", username).param("year", year)
                 .query(Integer.class).optional().orElse(0);
+    }
+
+    void delete(String username) {
+        jdbc.sql("""
+                DELETE FROM visit_progress p USING accounts a
+                WHERE p.account_id = a.id AND a.username_key = lower(:username COLLATE "C")
+                """).param("username", username).update();
     }
 }

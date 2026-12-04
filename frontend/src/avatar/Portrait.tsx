@@ -10,7 +10,7 @@ export default function Portrait({ avatar }: { avatar: Avatar }) {
   } as CSSProperties
 
   return (
-    <div className="avatar-portrait" data-gender={avatar.gender} data-hair={avatar.hairStyle} style={palette} aria-hidden="true">
+    <span className="avatar-portrait" data-gender={avatar.gender} data-hair={avatar.hairStyle} style={palette} aria-hidden="true">
       <span className="avatar-torso" />
       <span className="avatar-hair-back" />
       <span className="avatar-neck" />
@@ -21,6 +21,6 @@ export default function Portrait({ avatar }: { avatar: Avatar }) {
       </span>
       <span className="avatar-hair-front" />
       {avatar.accessory === 'casquette' && <span className="avatar-cap" />}
-    </div>
+    </span>
   )
 }
