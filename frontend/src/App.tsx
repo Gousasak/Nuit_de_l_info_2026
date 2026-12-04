@@ -2,25 +2,17 @@ import { useEffect, useState } from 'react'
 import AuthDialog from './auth/AuthDialog'
 import { authUnavailable, logout, readSession } from './auth/api'
 import type { Account, Mode } from './auth/api'
-import Musee from './musee/Musee'
+import EpoquePage from './musee/EpoquePage'
 import LeMur from './musee/2019'
 import { epoques } from './musee/epoques'
+import type { Annee, PageId } from './musee/pages'
+import { naviguer, pageDepuisHash } from './musee/routeur'
 import './App.css'
 
-const visiteHash = '#visite'
-const salleHash = '#salle-2019'
-
-type Vue = 'accueil' | 'visite' | 'salle'
 type Acces = { mode: Mode; entrerApres: boolean }
 
-function vueDepuisHash(): Vue {
-  if (window.location.hash === visiteHash) return 'visite'
-  if (window.location.hash === salleHash) return 'salle'
-  return 'accueil'
-}
-
 function App() {
-  const [vue, setVue] = useState<Vue>(vueDepuisHash)
+  const [page, setPage] = useState<PageId>(() => pageDepuisHash(window.location.hash))
   const [compte, setCompte] = useState<Account | null | undefined>(undefined)
   const [acces, setAcces] = useState<Acces | null>(null)
   const [deconnexion, setDeconnexion] = useState(false)
@@ -36,40 +28,24 @@ function App() {
       setNotice(authUnavailable)
     })
 
-    function synchroniserVue() {
-      setVue(vueDepuisHash())
+    function synchroniserPage() {
+      setPage(pageDepuisHash(window.location.hash))
       setAcces(null)
     }
 
-    window.addEventListener('hashchange', synchroniserVue)
+    window.addEventListener('hashchange', synchroniserPage)
     return () => {
       request.abort()
-      window.removeEventListener('hashchange', synchroniserVue)
+      window.removeEventListener('hashchange', synchroniserPage)
     }
   }, [])
 
-  function ouvrirVisite() {
-    if (window.location.hash !== visiteHash) {
-      window.history.pushState({ depuisAccueilMusee: true }, '', visiteHash)
-    }
-    setVue('visite')
-  }
-
   function demarrerVisite() {
-    if (compte) ouvrirVisite()
-    else setAcces({ mode: 'register', entrerApres: true })
-  }
-
-  function revenirAccueil() {
-    if (window.history.state?.depuisAccueilMusee) {
-      window.history.back()
+    if (compte) {
+      naviguer('2006')
       return
     }
-
-    const accueil = new URL(window.location.href)
-    accueil.hash = ''
-    window.history.replaceState(null, '', accueil)
-    setVue('accueil')
+    setAcces({ mode: 'register', entrerApres: true })
   }
 
   async function seDeconnecter() {
@@ -78,6 +54,7 @@ function App() {
     try {
       await logout()
       setCompte(null)
+      if (page !== 'accueil') naviguer('accueil')
     } catch {
       setNotice('La déconnexion a échoué. Réessayez.')
     } finally {
@@ -85,20 +62,16 @@ function App() {
     }
   }
 
-  function revenirMusee() {
-    window.location.hash = visiteHash
+  if (compte && page === 'salle-2019') {
+    return <LeMur onExit={() => naviguer('2019')} />
   }
 
-  if (vue === 'salle') {
-    return <LeMur onExit={revenirMusee} />
+  if (compte && page !== 'accueil') {
+    return <EpoquePage annee={Number(page) as Annee} onSortie={() => naviguer('accueil')} />
   }
 
-  if (vue === 'visite' && compte) {
-    return <Musee onExit={revenirAccueil} />
-  }
-
-  const dialogue: Acces | null = acces ?? (vue === 'visite' && compte === null
-    ? { mode: 'register', entrerApres: true }
+  const dialogue: Acces | null = acces ?? (page !== 'accueil' && compte === null
+    ? { mode: 'register', entrerApres: false }
     : null)
 
   return (
@@ -122,7 +95,7 @@ function App() {
       <section className="home-content" aria-labelledby="museum-title">
         <div className="home-copy">
           <h1 id="museum-title">Musée<br />du <em>temps</em></h1>
-          <p className="home-description">Au volant d’un tracteur, traversez les portails et découvrez ce qui a marqué chaque époque.</p>
+          <p className="home-description">Au fil des portails cachés, traversez les époques et découvrez ce qui a marqué chaque année.</p>
           <button type="button" className="start-button" disabled={compte === undefined || deconnexion} onClick={demarrerVisite}>
             <span className="play-icon" aria-hidden="true" />
             Start
@@ -143,13 +116,13 @@ function App() {
           initialMode={dialogue.mode}
           onClose={() => {
             setAcces(null)
-            if (vue === 'visite') revenirAccueil()
+            if (page !== 'accueil') naviguer('accueil')
           }}
           onSuccess={(account) => {
             setCompte(account)
             setAcces(null)
             setNotice('')
-            if (dialogue.entrerApres) ouvrirVisite()
+            if (dialogue.entrerApres) naviguer('2006')
           }}
         />
       )}
