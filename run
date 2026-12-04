@@ -8,6 +8,7 @@ api_url="${api_url%/}"
 mode=full
 backend_pid=
 frontend_pid=
+frontend_url=
 
 case "${1:-}" in
   --frontend) mode=frontend; shift ;;
@@ -30,7 +31,7 @@ fi
 
 backend_ready() {
   local status
-  status=$(curl --silent --max-time 2 --output /dev/null --write-out '%{http_code}' "$api_url/api/v1/auth/session") &&
+  status=$(curl --silent --max-time 2 --output /dev/null --write-out '%{http_code}' "$api_url/api/v1/progress") &&
     [[ "$status" == 401 ]]
 }
 
@@ -41,6 +42,7 @@ reuse_frontend() {
     [[ "$page" == *'<title>Musée du temps'* ]] || continue
     status=$(curl --silent --max-time 2 --output /dev/null --write-out '%{http_code}' "$url/api/v1/auth/session" || true)
     [[ "$status" == 401 ]] || continue
+    frontend_url=$url
     printf 'Le musée et la connexion sont déjà disponibles sur %s.\n' "$url"
     return 0
   done
@@ -76,7 +78,32 @@ cleanup() {
   done
 }
 
+supervise() {
+  local failures=0
+  printf 'Le musée reste actif dans ce terminal. Ctrl+C pour quitter.\n'
+  while true; do
+    if [[ -n "$frontend_pid" ]] && ! kill -0 "$frontend_pid" 2>/dev/null; then
+      return 0
+    fi
+    if backend_ready && { [[ -z "$frontend_url" ]] || curl --silent --fail --max-time 2 --output /dev/null "$frontend_url/"; }; then
+      failures=0
+    else
+      failures=$((failures + 1))
+      if (( failures >= 3 )); then
+        printf 'Vite ou Spring Boot ne répond plus. Consultez le journal puis relancez ./run.\n' >&2
+        exit 1
+      fi
+    fi
+    sleep 2
+  done
+}
+
 if ! backend_ready; then
+  session_status=$(curl --silent --max-time 2 --output /dev/null --write-out '%{http_code}' "$api_url/api/v1/auth/session" || true)
+  if [[ "$session_status" == 401 ]]; then
+    printf 'Le backend actif sur %s ne fournit pas la sauvegarde. Relancez Spring Boot pour charger la version actuelle.\n' "$api_url" >&2
+    exit 1
+  fi
   if [[ "$api_url" != http://127.0.0.1:8080 ]]; then
     printf 'Le backend configuré via MUSEE_API_URL ne répond pas (%s).\n' "$api_url" >&2
     exit 1
@@ -105,17 +132,18 @@ if [[ "$mode" == backend ]]; then
   exit 0
 fi
 
-if (( $# == 0 )) && reuse_frontend; then
-  if [[ -n "$backend_pid" ]]; then wait "$backend_pid"; fi
-  exit 0
-fi
-
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
+if (( $# == 0 )) && reuse_frontend; then
+  supervise
+  exit 0
+fi
+
 start_frontend "$@" &
 frontend_pid=$!
+supervise
 if wait "$frontend_pid"; then
   exit 0
 else
@@ -126,7 +154,7 @@ frontend_pid=
 if (( $# == 0 )); then
   for attempt in 1 2 3 4 5; do
     if reuse_frontend; then
-      if [[ -n "$backend_pid" ]]; then wait "$backend_pid"; fi
+      supervise
       exit 0
     fi
     sleep 1

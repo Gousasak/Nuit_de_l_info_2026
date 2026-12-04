@@ -2,6 +2,7 @@ package com.example.demo.progress;
 
 import java.security.Principal;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -13,6 +14,11 @@ class ProgressController {
 
     ProgressController(ProgressService progress) {
         this.progress = progress;
+    }
+
+    @GetMapping("/api/v1/progress")
+    ProgressData read(Principal player) {
+        return new ProgressData(progress.findYear(player.getName()));
     }
 
     @PutMapping("/api/v1/progress")
