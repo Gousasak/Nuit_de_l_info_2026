@@ -9,10 +9,6 @@ export type Sens = 'avant' | 'retour' | 'raccourci' | 'annexe' | 'fin'
 export type Portail = {
   cible: PageId
   sens: Sens
-  /** Position horizontale en pourcentage de la scène. */
-  x: number
-  /** Position verticale en pourcentage de la scène. */
-  y: number
   /** Année à avoir visitée pour débloquer un raccourci. */
   requiert?: Annee
 }
@@ -26,78 +22,78 @@ export type Page = {
 
 const portailsParAnnee: Record<Annee, Portail[]> = {
   2006: [
-    { cible: '2008', sens: 'avant', x: 79, y: 31 },
-    { cible: 'accueil', sens: 'retour', x: 63, y: 58 },
-    { cible: '2011', sens: 'raccourci', x: 88, y: 67, requiert: 2008 },
+    { cible: '2008', sens: 'avant' },
+    { cible: 'accueil', sens: 'retour' },
+    { cible: '2011', sens: 'raccourci', requiert: 2011 },
   ],
   2008: [
-    { cible: '2011', sens: 'avant', x: 78, y: 29 },
-    { cible: '2006', sens: 'retour', x: 60, y: 56 },
-    { cible: 'accueil', sens: 'retour', x: 74, y: 76 },
+    { cible: '2011', sens: 'avant' },
+    { cible: '2006', sens: 'retour' },
+    { cible: 'accueil', sens: 'retour' },
   ],
   2011: [
-    { cible: '2016', sens: 'avant', x: 80, y: 33 },
-    { cible: '2008', sens: 'retour', x: 61, y: 58 },
-    { cible: '2006', sens: 'retour', x: 70, y: 78 },
+    { cible: '2016', sens: 'avant' },
+    { cible: '2008', sens: 'retour' },
+    { cible: '2006', sens: 'retour' },
   ],
   2016: [
-    { cible: '2019', sens: 'avant', x: 78, y: 28 },
-    { cible: '2011', sens: 'retour', x: 59, y: 54 },
-    { cible: '2008', sens: 'retour', x: 71, y: 76 },
-    { cible: 'accueil', sens: 'retour', x: 89, y: 57 },
+    { cible: '2019', sens: 'avant' },
+    { cible: '2011', sens: 'retour' },
+    { cible: '2008', sens: 'retour' },
+    { cible: 'accueil', sens: 'retour' },
   ],
   2019: [
-    { cible: '2020', sens: 'avant', x: 80, y: 30 },
-    { cible: '2016', sens: 'retour', x: 60, y: 55 },
-    { cible: '2011', sens: 'retour', x: 72, y: 77 },
-    { cible: 'salle-2019', sens: 'annexe', x: 90, y: 56 },
+    { cible: '2020', sens: 'avant' },
+    { cible: '2016', sens: 'retour' },
+    { cible: '2011', sens: 'retour' },
+    { cible: 'salle-2019', sens: 'annexe' },
   ],
   2020: [
-    { cible: '2024', sens: 'avant', x: 77, y: 29 },
-    { cible: '2019', sens: 'retour', x: 59, y: 57 },
-    { cible: '2016', sens: 'retour', x: 70, y: 78 },
-    { cible: '2006', sens: 'retour', x: 89, y: 55 },
+    { cible: '2024', sens: 'avant' },
+    { cible: '2019', sens: 'retour' },
+    { cible: '2016', sens: 'retour' },
+    { cible: '2006', sens: 'retour' },
   ],
   2024: [
-    { cible: '2025', sens: 'avant', x: 79, y: 30 },
-    { cible: '2020', sens: 'retour', x: 60, y: 56 },
-    { cible: 'salle-2024', sens: 'annexe', x: 90, y: 58 },
+    { cible: '2025', sens: 'avant' },
+    { cible: '2020', sens: 'retour' },
+    { cible: 'salle-2024', sens: 'annexe' },
   ],
   2025: [
-    { cible: '2026', sens: 'avant', x: 80, y: 32 },
-    { cible: '2024', sens: 'retour', x: 60, y: 57 },
-    { cible: '2019', sens: 'retour', x: 72, y: 77 },
-    { cible: '2027', sens: 'raccourci', x: 90, y: 67, requiert: 2026 },
+    { cible: '2026', sens: 'avant' },
+    { cible: '2024', sens: 'retour' },
+    { cible: '2019', sens: 'retour' },
+    { cible: '2027', sens: 'raccourci', requiert: 2027 },
   ],
   2026: [
-    { cible: '2027', sens: 'avant', x: 78, y: 30 },
-    { cible: '2025', sens: 'retour', x: 60, y: 55 },
-    { cible: '2020', sens: 'retour', x: 71, y: 77 },
-    { cible: '2016', sens: 'retour', x: 90, y: 58 },
+    { cible: '2027', sens: 'avant' },
+    { cible: '2025', sens: 'retour' },
+    { cible: '2020', sens: 'retour' },
+    { cible: '2016', sens: 'retour' },
   ],
   2027: [
-    { cible: '2035', sens: 'avant', x: 79, y: 31 },
-    { cible: '2026', sens: 'retour', x: 59, y: 56 },
-    { cible: '2025', sens: 'retour', x: 71, y: 78 },
-    { cible: '2020', sens: 'retour', x: 89, y: 57 },
+    { cible: '2035', sens: 'avant' },
+    { cible: '2026', sens: 'retour' },
+    { cible: '2025', sens: 'retour' },
+    { cible: '2020', sens: 'retour' },
   ],
   2035: [
-    { cible: '2038', sens: 'avant', x: 78, y: 28 },
-    { cible: '2027', sens: 'retour', x: 60, y: 55 },
-    { cible: '2026', sens: 'retour', x: 72, y: 76 },
-    { cible: '2025', sens: 'retour', x: 90, y: 56 },
+    { cible: '2038', sens: 'avant' },
+    { cible: '2027', sens: 'retour' },
+    { cible: '2026', sens: 'retour' },
+    { cible: '2025', sens: 'retour' },
   ],
   2038: [
-    { cible: '2046', sens: 'avant', x: 80, y: 32 },
-    { cible: '2035', sens: 'retour', x: 60, y: 56 },
-    { cible: '2027', sens: 'retour', x: 71, y: 74 },
-    { cible: '2026', sens: 'retour', x: 89, y: 55 },
+    { cible: '2046', sens: 'avant' },
+    { cible: '2035', sens: 'retour' },
+    { cible: '2027', sens: 'retour' },
+    { cible: '2026', sens: 'retour' },
   ],
   2046: [
-    { cible: 'accueil', sens: 'fin', x: 79, y: 29 },
-    { cible: '2038', sens: 'retour', x: 60, y: 56 },
-    { cible: '2035', sens: 'retour', x: 72, y: 75 },
-    { cible: '2027', sens: 'retour', x: 89, y: 57 },
+    { cible: 'accueil', sens: 'fin' },
+    { cible: '2038', sens: 'retour' },
+    { cible: '2035', sens: 'retour' },
+    { cible: '2027', sens: 'retour' },
   ],
 }
 

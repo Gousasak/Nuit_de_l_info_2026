@@ -1,16 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { carte } from './cartes'
 import { epoques } from './epoques'
 import Labyrinthe from './Labyrinthe'
 import Portrait from '../avatar/Portrait'
 import type { Avatar } from '../avatar/api'
 import './Musee.css'
 
-import { avancer, directions, premiereCase, type Direction, type Checkpoint } from './jeu'
+import { avancer, directions, plans, premiereCase, type Direction, type Checkpoint } from './jeu'
 
 type Props = {
   onSettings: () => void
-  onPortals: (partie: Checkpoint) => void
   avatar?: Avatar | null
   onExit: (partie: Checkpoint) => void
   onRoomEnter: (partie: Checkpoint, salle: 'salle-2019' | 'salle-2024') => void
@@ -19,7 +17,7 @@ type Props = {
   initialGame: Checkpoint
 }
 
-export default function Musee({ onExit, onRoomEnter, initialGame, savedYear, onProgress, onSettings, onPortals, avatar }: Props) {
+export default function Musee({ onExit, onRoomEnter, initialGame, savedYear, onProgress, onSettings, avatar }: Props) {
   const [partie, setPartie] = useState(initialGame)
   const { jeu, anneeAtteinte } = partie
   const anneeDebloquee = Math.max(anneeAtteinte, savedYear)
@@ -30,15 +28,14 @@ export default function Musee({ onExit, onRoomEnter, initialGame, savedYear, onP
   const story = useRef<HTMLElement>(null)
   const dateActive = useRef<HTMLLIElement>(null)
   const epoque = epoques[jeu.escale]
-  const { cells, width } = carte(epoque.tracteur)
 
   const deplacer = useCallback((commande: Direction, distance: number) => {
     setPartie((actuelle) => {
-      const suivant = avancer(actuelle.jeu, commande, distance)
+      const suivant = avancer(actuelle.jeu, commande, distance, Math.max(actuelle.anneeAtteinte, savedYear))
       if (suivant === actuelle.jeu) return actuelle
       return { jeu: suivant, anneeAtteinte: Math.max(actuelle.anneeAtteinte, epoques[suivant.escale].year) }
     })
-  }, [])
+  }, [savedYear])
 
   function choisirEscale(index: number) {
     touches.current.clear()
@@ -54,13 +51,16 @@ export default function Musee({ onExit, onRoomEnter, initialGame, savedYear, onP
 
   useEffect(() => {
     surface.current?.focus({ preventScroll: true })
+  }, [])
+
+  useEffect(() => {
     const commandes = touches.current
     const vider = () => commandes.clear()
     let animation: number
     let precedent: number | undefined
 
     function enfoncer(event: KeyboardEvent) {
-      if (event.target instanceof Element && event.target.closest('dialog')) return
+      if (event.target instanceof Element && (event.target.closest('dialog') || story.current?.contains(event.target))) return
       if (event.altKey || event.ctrlKey || event.metaKey || !Object.hasOwn(directions, event.key)) return
       event.preventDefault()
       appuyer(event.key as Direction)
@@ -87,7 +87,6 @@ export default function Musee({ onExit, onRoomEnter, initialGame, savedYear, onP
       window.removeEventListener('keydown', enfoncer)
       window.removeEventListener('keyup', relacher)
       window.removeEventListener('blur', vider)
-      vider()
     }
   }, [appuyer, deplacer])
 
@@ -95,6 +94,15 @@ export default function Musee({ onExit, onRoomEnter, initialGame, savedYear, onP
     dateActive.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
     if (story.current) story.current.scrollTop = 0
   }, [jeu.escale])
+
+  useEffect(() => {
+    const sortie = jeu.sortie
+    if (!sortie) return
+    touches.current.clear()
+    const reprise = { ...partie, jeu: { ...jeu, sortie: undefined } }
+    if (sortie === 'accueil') onExit(reprise)
+    else onRoomEnter(reprise, sortie)
+  }, [jeu, onExit, onRoomEnter, partie])
 
   useEffect(() => {
     if (anneeAtteinte <= savedYear) return
@@ -105,7 +113,7 @@ export default function Musee({ onExit, onRoomEnter, initialGame, savedYear, onP
     return () => { visible = false }
   }, [anneeAtteinte, savedYear, onProgress, retry])
 
-  const salle = epoque.year === 2019 ? 'salle-2019' : epoque.year === 2024 ? 'salle-2024' : null
+  const salle = plans[jeu.escale].portails.find((portail) => portail.sens === 'annexe')
 
   return (
     <main className="museum">
@@ -113,7 +121,6 @@ export default function Musee({ onExit, onRoomEnter, initialGame, savedYear, onP
         <header className="museum-header">
           <button type="button" className="back-button" onClick={() => onExit(partie)}>Accueil</button>
           <div className="museum-account">
-            <button type="button" className="back-button" onClick={() => onPortals(partie)}>Parcours des portails</button>
             {avatar && <p className="player-badge"><Portrait avatar={avatar} />{avatar.name}</p>}
             <button type="button" className="back-button" onClick={() => {
               touches.current.clear()
@@ -136,7 +143,7 @@ export default function Musee({ onExit, onRoomEnter, initialGame, savedYear, onP
           ))}
         </ol>
         <div className="museum-playfield" ref={surface} tabIndex={0} aria-label="Labyrinthe" aria-describedby="museum-controls">
-          <Labyrinthe cells={cells} width={width} jeu={jeu} heading={jeu.orientation} />
+          <Labyrinthe jeu={jeu} anneeAtteinte={anneeDebloquee} />
           {(jeu.escale > 0 || jeu.termine) && (
             <div className="museum-transition" key={jeu.termine ? 'fin' : jeu.escale} aria-hidden="true">
               {jeu.termine ? 'Fin du voyage' : epoque.year}
@@ -144,7 +151,11 @@ export default function Musee({ onExit, onRoomEnter, initialGame, savedYear, onP
           )}
         </div>
         <div className="museum-controls">
-          <p id="museum-controls">{jeu.termine ? 'Parcours terminé.' : 'Dirigez le tracteur avec les flèches et rejoignez le portail.'}</p>
+          <p id="museum-controls">{jeu.termine
+            ? 'Parcours terminé.'
+            : epoque.year === epoques.at(-1)?.year
+              ? 'Conduisez jusqu’au portail corail pour terminer le voyage.'
+              : 'Conduisez avec les flèches. Le portail doré mène à l’escale suivante.'}</p>
           <div className="museum-pad" role="group" aria-label="Commandes du tracteur">
             {Object.entries(directions).map(([key, { label, symbol }]) => (
               <button
@@ -167,22 +178,19 @@ export default function Musee({ onExit, onRoomEnter, initialGame, savedYear, onP
           {jeu.termine && <button className="back-button" type="button" onClick={() => choisirEscale(0)}>Rejouer</button>}
         </div>
       </section>
-      <section className="museum-story" ref={story} tabIndex={0} aria-labelledby="museum-epoch-title" aria-live="polite">
-        <p className="museum-year">{epoque.year}{epoque.fictional || epoque.year > 2026 ? ' · Fiction' : ''}</p>
-        <h1 id="museum-epoch-title">{epoque.title}</h1>
-        <p className="museum-description">{epoque.description}</p>
+      <section className="museum-story" ref={story} tabIndex={0} aria-labelledby="museum-epoch-title">
+        <div aria-live="polite" aria-atomic="true">
+          <p className="museum-year">{epoque.year}{epoque.fictional || epoque.year > 2026 ? ' · Fiction' : ''}</p>
+          <h1 id="museum-epoch-title">{epoque.title}</h1>
+        </div>
+        <div className="museum-description">
+          <p>{epoque.description}</p>
+          {epoque.explications.map((paragraphe) => <p key={paragraphe}>{paragraphe}</p>)}
+        </div>
         {failedYear === anneeAtteinte && anneeAtteinte > savedYear && (
           <p role="status">Sauvegarde indisponible. <button onClick={() => { setFailedYear(undefined); setRetry(retry + 1) }}>Réessayer</button></p>
         )}
-        {salle && (
-          <a className="museum-room-link" href={`#${salle}`} onClick={(event) => {
-            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-            event.preventDefault()
-            onRoomEnter(partie, salle)
-          }}>
-            Entrer dans la salle {epoque.year} <span aria-hidden="true">→</span>
-          </a>
-        )}
+        {salle && <p className="museum-room-hint">Le portail bleu mène à la salle annexe.</p>}
       </section>
     </main>
   )

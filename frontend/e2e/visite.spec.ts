@@ -1,32 +1,74 @@
 import { expect, test, type Page } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
-import { carte } from '../src/musee/cartes'
 import { epoques } from '../src/musee/epoques'
-import { directions, type Direction } from '../src/musee/jeu'
+import { avancer, directions, plans, premiereCase, type Direction } from '../src/musee/jeu'
+import type { PageId } from '../src/musee/pages'
 
-function routeVersPortail(tracteur: (typeof epoques)[number]['tracteur']) {
-  const { cells, width, spawn } = carte(tracteur)
+function routeVersPortail(index: number, destination?: PageId) {
+  const { cells, width, spawn, portails } = plans[index]
+  const positionPortail = portails.find((portail) => destination === undefined
+    ? portail.sens === 'avant' || portail.sens === 'fin'
+    : portail.cible === destination)?.position
+  const autresPortails = new Set(portails.map(({ position }) => position).filter((position) => position !== positionPortail))
   const queue: { position: number; route: Direction[] }[] = [{ position: spawn, route: [] }]
   const visites = new Set([spawn])
   for (const { position, route } of queue) {
-    if (cells[position] === 'P') return route
+    if (position === positionPortail) return route
     for (const direction of Object.keys(directions) as Direction[]) {
       const { x, y } = directions[direction]
       const cible = position + x + width * y
-      if (!cells[cible] || cells[cible] === '#' || visites.has(cible)) continue
+      if (!cells[cible] || cells[cible] === '#' || visites.has(cible) || autresPortails.has(cible)) continue
       visites.add(cible)
       queue.push({ position: cible, route: [...route, direction] })
     }
   }
-  throw new Error('Portail inaccessible')
+  throw new Error(`Portail inaccessible en ${epoques[index].year} vers ${destination ?? 'l’escale suivante'}`)
 }
 
-async function traverserPortail(page: Page, index: number) {
-  for (const direction of routeVersPortail(epoques[index].tracteur)) {
+async function traverserPortail(page: Page, index: number, destination?: PageId) {
+  for (const direction of routeVersPortail(index, destination)) {
     const bouton = page.getByRole('button', { name: directions[direction].label, exact: true })
     for (let pas = 0; pas < 4; pas++) await bouton.press('Enter')
   }
 }
+
+async function verifierCadre(page: Page) {
+  await expect.poll(() => page.locator('svg.museum-map').evaluate((carte: SVGSVGElement) => {
+    const cadre = carte.getBoundingClientRect()
+    const tracteur = carte.querySelector('.museum-tractor')!.getBoundingClientRect()
+    const { width, height } = carte.viewBox.baseVal
+    return {
+      pleineLargeur: Math.abs(cadre.width - document.documentElement.clientWidth) <= 1,
+      cadrageUniforme: Math.abs(cadre.width / cadre.height - width / height) < .001,
+      tracteurDansLeCadre: tracteur.width > 0 && tracteur.height > 0 &&
+        tracteur.left >= cadre.left && tracteur.right <= cadre.right &&
+        tracteur.top >= cadre.top && tracteur.bottom <= cadre.bottom,
+    }
+  })).toEqual({ pleineLargeur: true, cadrageUniforme: true, tracteurDansLeCadre: true })
+}
+
+test('chaque portail est accessible et la route principale va de 2006 à 2046', () => {
+  for (const [index, { portails }] of plans.entries()) {
+    for (const portail of portails) {
+      const { cible, position, requiert, sens } = portail
+      const route = routeVersPortail(index, cible)
+      const jouer = (annee: number) => route.reduce(
+        (jeu, direction) => avancer(jeu, direction, 1, annee), premiereCase(index),
+      )
+      const arrivee = jouer(requiert ?? epoques[index].year)
+      if (sens === 'fin') {
+        expect(arrivee.termine).toBe(true)
+      } else if (cible === 'accueil' || cible.startsWith('salle-')) {
+        expect(arrivee.sortie).toBe(cible)
+        expect(arrivee.position).not.toBe(position)
+      } else {
+        expect(epoques[arrivee.escale].year).toBe(Number(cible))
+        if (sens === 'avant') expect(arrivee.escale).toBe(index + 1)
+      }
+      if (requiert) expect(jouer(requiert - 1).escale).toBe(index)
+    }
+  }
+})
 
 test('inscription, portails, retour de salle et reprise après rechargement', async ({ page }) => {
   await page.goto('/')
@@ -38,6 +80,7 @@ test('inscription, portails, retour de salle et reprise après rechargement', as
 
   const anneeActive = page.locator('.museum-timeline [aria-current="step"]')
   const salle = epoques.findIndex(({ year }) => year === 2019)
+  await verifierCadre(page)
   const sauvegarde = '**/api/v1/progress'
   await page.route(sauvegarde, (route) => route.abort())
   for (let index = 0; index < salle; index++) {
@@ -54,10 +97,11 @@ test('inscription, portails, retour de salle et reprise après rechargement', as
   await page.getByRole('button', { name: '2019', exact: true }).click()
   await page.getByRole('button', { name: '2019', exact: true }).click()
   await expect(anneeActive).toHaveText('2019')
-  await page.getByRole('link', { name: 'Entrer dans la salle 2019' }).click()
+  await traverserPortail(page, salle, 'salle-2019')
   await expect(page.getByRole('button', { name: 'Musée', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Musée', exact: true }).click()
   await expect(anneeActive).toHaveText('2019')
+  await verifierCadre(page)
   await expect(page.getByRole('button', { name: 'Réessayer' })).toBeVisible()
   await page.unroute(sauvegarde)
   await page.getByRole('button', { name: 'Réessayer' }).click()
@@ -65,15 +109,37 @@ test('inscription, portails, retour de salle et reprise après rechargement', as
   await page.reload()
   await expect(anneeActive).toHaveText('2019')
 
-  await page.getByRole('button', { name: 'Parcours des portails' }).click()
-  const activePortails = page.locator('.epoque-frise [aria-current="step"]')
-  await expect(activePortails).toHaveText('2019')
+  await page.goto('/#portails')
+  await expect(anneeActive).toHaveText('2019')
   await expect(page.getByRole('button', { name: '2020', exact: true })).toBeDisabled()
-  await page.getByRole('button', { name: /Portail vers 2020/ }).click()
-  await expect(activePortails).toHaveText('2020')
-  await page.getByRole('button', { name: 'Reprendre le tracteur' }).click()
+  await traverserPortail(page, salle)
   await expect(anneeActive).toHaveText('2020')
   await expect.poll(async () => (await (await page.request.get('/api/v1/auth/session')).json()).year).toBe(2020)
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  await verifierCadre(page)
+  await traverserPortail(page, salle + 1, '2019')
+  await expect(anneeActive).toHaveText('2019')
+  await verifierCadre(page)
+  await expect(page.getByRole('button', { name: '2020', exact: true })).toBeEnabled()
+
+  const tracteur = page.locator('.museum-tractor')
+  const positionInitiale = await tracteur.getAttribute('transform')
+  const direction = premiereCase(salle).direction
+  await page.keyboard.down(direction)
+  try {
+    await expect(tracteur).not.toHaveAttribute('transform', positionInitiale!)
+  } finally {
+    await page.keyboard.up(direction)
+  }
+  await verifierCadre(page)
+
+  await page.getByRole('button', { name: '2006', exact: true }).click()
+  await traverserPortail(page, 0, 'accueil')
+  await expect(page.getByRole('button', { name: 'Start' })).toBeVisible()
+  await page.getByRole('button', { name: 'Start' }).click()
+  await expect(anneeActive).toHaveText('2006')
+  await expect(page.getByRole('button', { name: '2020', exact: true })).toBeEnabled()
 })
 
 test('le casino lance un tirage de jetons fictifs', async ({ page }) => {

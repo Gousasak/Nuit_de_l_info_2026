@@ -1,5 +1,6 @@
-import { carte } from './cartes'
+import { carte, marqueursAnnexes } from './cartes'
 import { epoques } from './epoques'
+import { pages, type PageId, type Portail } from './pages'
 
 export const directions = {
   ArrowUp: { x: 0, y: -1, label: 'Haut', symbol: '↑' },
@@ -9,8 +10,25 @@ export const directions = {
 } as const
 
 export type Direction = keyof typeof directions
+export type Sortie = Extract<PageId, 'accueil' | `salle-${string}`>
+export type PortailDuPlan = Portail & { position: number }
 
-const plans = epoques.map(({ tracteur }) => carte(tracteur))
+export const plans = epoques.map(({ year, tracteur }, escale) => {
+  const sorties = pages[year].portails
+  const plan = carte(tracteur, escale, sorties.length - 1)
+  let annexe = 0
+  const portails: PortailDuPlan[] = sorties.map((portail) => {
+    const marqueur = portail.sens === 'avant' || portail.sens === 'fin' ? 'P' : marqueursAnnexes[annexe++]
+    const position = plan.cells.indexOf(marqueur)
+    if (position < 0) throw new Error(`Emplacement de portail manquant en ${year}.`)
+    return { ...portail, position }
+  })
+  return { ...plan, portails }
+})
+
+export function portailAccessible(portail: Portail, anneeAtteinte: number) {
+  return portail.requiert === undefined || portail.requiert <= anneeAtteinte
+}
 
 export type Jeu = {
   escale: number
@@ -19,25 +37,24 @@ export type Jeu = {
   direction: Direction
   orientation: Direction
   termine: boolean
+  sortie?: Sortie
 }
 
 export type Checkpoint = { jeu: Jeu; anneeAtteinte: number }
 
 export function premiereCase(escale: number): Jeu {
-  const direction: Direction = epoques[escale].tracteur.mirrorX ? 'ArrowLeft' : 'ArrowRight'
-  return {
-    escale,
-    position: plans[escale].spawn,
-    progression: 0,
-    direction,
-    orientation: direction,
-    termine: false,
-  }
+  const { cells, width, spawn } = plans[escale]
+  const direction = (Object.keys(directions) as Direction[]).find((key) => {
+    const { x, y } = directions[key]
+    return cells[spawn + x + width * y] !== '#'
+  }) ?? 'ArrowRight'
+
+  return { escale, position: spawn, progression: 0, direction, orientation: direction, termine: false }
 }
 
-export function avancer(actuel: Jeu, commande: Direction, distance: number): Jeu {
-  if (actuel.termine) return actuel
-  const { cells, width } = plans[actuel.escale]
+export function avancer(actuel: Jeu, commande: Direction, distance: number, anneeAtteinte: number): Jeu {
+  if (actuel.termine || actuel.sortie) return actuel
+  const { cells, width, portails } = plans[actuel.escale]
   const axe = directions[commande]
   const precedent = directions[actuel.direction]
   const inverse = axe.x === -precedent.x && axe.y === -precedent.y
@@ -54,11 +71,19 @@ export function avancer(actuel: Jeu, commande: Direction, distance: number): Jeu
 
   const progression = actuel.progression + distance
   if (progression < 1) return { ...actuel, progression, direction, orientation: direction }
-  if (cells[cible] === 'P') {
-    return actuel.escale + 1 < epoques.length
-      ? premiereCase(actuel.escale + 1)
-      : { ...actuel, direction, orientation: direction, position: cible, progression: 0, termine: true }
-  }
+
   const arrivee = { ...actuel, direction, orientation: direction, position: cible, progression: 0 }
-  return progression > 1 ? avancer(arrivee, commande, progression - 1) : arrivee
+  const portail = portails.find((entree) => entree.position === cible)
+  if (portail && portailAccessible(portail, anneeAtteinte)) {
+    if (portail.sens === 'fin') return { ...arrivee, termine: true }
+    if (portail.cible === 'accueil' || portail.cible === 'salle-2019' || portail.cible === 'salle-2024') {
+      // Au retour d’une salle, le tracteur attend devant le portail.
+      return { ...arrivee, position: actuel.position, sortie: portail.cible }
+    }
+
+    const prochaineEscale = epoques.findIndex(({ year }) => year === Number(portail.cible))
+    if (prochaineEscale >= 0) return premiereCase(prochaineEscale)
+  }
+
+  return progression > 1 ? avancer(arrivee, commande, progression - 1, anneeAtteinte) : arrivee
 }

@@ -8,11 +8,12 @@
 }
 
 .museum-game {
+  --museum-gutter: clamp(12px, 3vw, 36px);
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr) auto;
   min-width: 0;
   gap: clamp(4px, 1.2dvh, 12px);
-  padding: clamp(6px, 1.5dvh, 16px) clamp(12px, 3vw, 36px);
+  padding: clamp(6px, 1.5dvh, 16px) var(--museum-gutter);
   background: radial-gradient(ellipse at center, #202640, #0d111f 74%);
 }
 
@@ -105,50 +106,42 @@
 .museum-playfield {
   position: relative;
   min-height: 0;
-  display: grid;
-  place-items: center;
+  margin-inline: calc(-1 * var(--museum-gutter));
   overflow: hidden;
-  border: 1px solid #474665;
-  border-radius: 6px;
-  background: radial-gradient(ellipse at center, #242b45, #101426 74%);
+  border-block: 1px solid #474665;
+  background: #1c253a;
 }
 
-.museum-playfield:focus-visible { outline: 2px solid var(--amber); }
+.museum-playfield:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
 
 .museum-map {
-  display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  min-height: 0;
 }
 
-.museum-ground { fill: #252c40; }
-.museum-map-border { fill: none; stroke: #70768d; stroke-width: 1.5; }
-.museum-portal-glow { fill: #683caf; stroke: #c4a0ff; stroke-width: 2; filter: drop-shadow(0 0 7px #c193ff); }
-.portal-finished { fill: #ffe799; stroke: #fff3bb; filter: drop-shadow(0 0 12px #ffad52); }
-.museum-portal-reflection,
-.museum-portal-core { animation: lueur-portail 1.8s ease-in-out infinite alternate; }
-
-@keyframes lueur-portail {
-  from { opacity: .46; }
-  to { opacity: 1; }
-}
+.museum-wall-rim { fill: none; stroke: #838ba8; stroke-width: 1; stroke-opacity: .38; }
 
 .museum-transition {
   position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
+  inset: 10px auto auto 50%;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  border: 1px solid #ffc16e80;
+  border-radius: 4px;
   pointer-events: none;
-  background: radial-gradient(circle, #713daeeb, #171327f0 70%);
+  background: #151724eb;
+  box-shadow: 0 3px 20px #ffc16e30;
   color: #fff4e8;
-  font: 800 clamp(1.75rem, 7vw, 5rem)/1 var(--mono);
+  white-space: nowrap;
+  font: 800 clamp(.875rem, 2vw, 1.5rem)/1.2 var(--mono);
   animation: traverser-portail 720ms ease-out both;
 }
 
 @keyframes traverser-portail {
   0% { opacity: 0; }
-  18%, 42% { opacity: .94; }
+  18%, 65% { opacity: 1; }
   100% { opacity: 0; visibility: hidden; }
 }
 
@@ -178,28 +171,13 @@
 }
 
 .museum-story h1 { margin-block: 4px 8px; font-size: clamp(1.5rem, 3vw, 2.6rem); }
-.museum-description { max-width: 75ch; color: var(--muted); line-height: 1.5; }
+.museum-description { max-width: 68ch; color: var(--muted); line-height: 1.65; }
+.museum-description p + p { margin-top: 0.8em; }
 
-.museum-room-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 14px;
-  padding-bottom: 3px;
-  border-bottom: 1px solid currentColor;
-  color: var(--amber);
-  font: 700 0.8rem/1 var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  text-decoration: none;
-}
-
-.museum-room-link:hover { color: #fff5e8; }
+.museum-room-hint { margin-top: 14px; color: #90d4ff; }
 
 @media (prefers-reduced-motion: reduce) {
   .museum-transition { display: none; }
-  .museum-portal-reflection,
-  .museum-portal-core { animation: none; }
 }
 
 
