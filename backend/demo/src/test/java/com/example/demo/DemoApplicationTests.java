@@ -367,6 +367,25 @@ class DemoApplicationTests {
         var restored = json.readTree(send("GET", walletPath, null).body());
         assertThat(restored.get("balance").asInt()).isEqualTo(newBalance);
         assertThat(restored.get("vehicle").asString()).isEqualTo("tracteur-menthe");
+
+        var replay = """
+                {"year":2008,"completionId":"%s"}
+                """.formatted(UUID.randomUUID());
+        for (int attempt = 0; attempt < 2; attempt++) {
+            var replayed = send("PUT", "/api/v1/progress", replay);
+            assertThat(replayed.statusCode()).isEqualTo(200);
+            assertThat(json.readTree(replayed.body()).get("wallet").get("balance").asInt()).isEqualTo(newBalance + 20);
+        }
+
+        var krachPath = "/api/v1/economy/krach/" + UUID.randomUUID();
+        assertThat(send("PUT", krachPath, "{\"action\":\"slots\",\"stake\":11}").statusCode()).isEqualTo(400);
+        var slots = send("PUT", krachPath, "{\"action\":\"slots\",\"stake\":10}");
+        assertThat(slots.statusCode()).isEqualTo(200);
+        var round = json.readTree(slots.body());
+        assertThat(round.get("result").get("values").size()).isEqualTo(3);
+        assertThat(round.get("wallet").get("balance").asInt())
+                .isEqualTo(newBalance + 20 + round.get("result").get("net").asInt());
+        assertThat(json.readTree(send("PUT", krachPath, "{\"action\":\"slots\",\"stake\":10}").body())).isEqualTo(round);
     }
 
     private java.net.HttpCookie sessionCookie() {

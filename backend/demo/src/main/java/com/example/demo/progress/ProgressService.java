@@ -1,5 +1,7 @@
 package com.example.demo.progress;
 
+import java.util.UUID;
+
 import com.example.demo.economy.EconomyService;
 import com.example.demo.economy.Wallet;
 
@@ -24,14 +26,17 @@ public class ProgressService {
     }
 
     @Transactional
-    public SavedProgress saveYear(String username, int year, boolean finale) {
+    public SavedProgress saveYear(String username, int year, boolean finale, UUID completionId) {
         if (finale && year != ProgressRepository.LAST_YEAR) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Dernière escale requise.");
         }
         var account = economy.lockAccount(username);
+        if (completionId != null && !progress.recordCompletion(account, completionId)) {
+            return new SavedProgress(progress.findYear(username), economy.wallet(username));
+        }
         int saved = progress.saveYear(username, year);
         if (saved == 0) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Escale inconnue.");
-        economy.reward(account, saved, finale);
+        economy.reward(account, year, finale, completionId != null);
         return new SavedProgress(saved, economy.wallet(username));
     }
 

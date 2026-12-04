@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { AuthError } from '../auth/api'
 import { initialAvatar, type Avatar } from '../avatar/api'
 import Portrait from '../avatar/Portrait'
-import { equipItem, jetons, readCatalog, type Item, type Wallet } from './api'
+import { equipItem, leoMoney, readCatalog, type Item, type Wallet } from './api'
 import { withOutfit } from './outfits'
 import Vehicle from './Vehicle'
 import './Shop.css'
@@ -40,7 +40,7 @@ export default function Shop({ username, avatar, wallet, walletFailed, onWallet,
       setMessage(`${item.label} · Équipé`)
     } catch (error) {
       setMessage(error instanceof AuthError && error.status === 409
-        ? 'Il te manque des jetons pour cet achat.'
+        ? 'Ton solde LeoMoney est insuffisant pour cet achat.'
         : 'La boutique est indisponible. Réessaie.')
       onRetry()
     } finally {
@@ -52,11 +52,11 @@ export default function Shop({ username, avatar, wallet, walletFailed, onWallet,
     {!username ? (
       <p>Connecte-toi pour acheter et équiper des cosmétiques. <button type="button" className="back-button" onClick={onLogin}>Se connecter</button></p>
     ) : wallet ? (
-      <p className="wallet-balance">Solde <strong>{jetons(wallet.balance)}</strong></p>
+      <p className="wallet-balance">Solde <strong>{leoMoney(wallet.balance)}</strong></p>
     ) : walletFailed ? (
       <p>Solde indisponible. <button type="button" className="back-button" onClick={onRetry}>Réessayer</button></p>
     ) : <p>Chargement du solde…</p>}
-    <p>Franchis un nouveau portail en mode Histoire pour gagner 100 jetons.</p>
+    <p>En mode Histoire, un premier passage rapporte 100 LeoMoney. Chaque nouveau passage rapporte 20 LeoMoney.</p>
     {!catalog && (catalogFailed
       ? <p>Catalogue indisponible. <button type="button" className="back-button" onClick={() => {
         setCatalogFailed(false)
@@ -79,7 +79,7 @@ export default function Shop({ username, avatar, wallet, walletFailed, onWallet,
                 ) : <Portrait avatar={withOutfit(avatar ?? initialAvatar(username ?? 'Voyageur'), item.id)} />}
               </div>
               <h3>{item.label}</h3>
-              <p>{item.price === 0 ? 'Inclus' : owned ? 'Dans ta collection' : jetons(item.price)}</p>
+              <p>{item.price === 0 ? 'Inclus' : owned ? 'Dans ta collection' : leoMoney(item.price)}</p>
               <button type="button" className="back-button"
                 aria-label={`${action} · ${item.label}`}
                 disabled={pending || !wallet || equipped || (!owned && wallet.balance < item.price)}

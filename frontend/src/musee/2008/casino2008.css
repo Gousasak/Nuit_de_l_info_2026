@@ -1292,3 +1292,18 @@
     transition-duration: 0.01ms;
   }
 }
+
+.casino-2008 .krach-cartes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-block: 1rem;
+}
+
+.casino-2008 .krach-cartes strong {
+  margin-inline-start: .5rem;
+  color: #ffce82;
+  font-size: 1.5rem;
+}
+
+.casino-2008 .game-panel .chip-row { margin-block: 1rem; }

@@ -33,6 +33,22 @@ export async function drawEchoes(drawId: string): Promise<{ symbols: string; win
 
 const format = new Intl.NumberFormat('fr-FR')
 
-export function jetons(n: number) {
-  return `${format.format(n)} ${n === 1 ? 'jeton' : 'jetons'}`
+export function leoMoney(n: number) {
+  return `${format.format(n)} LeoMoney`
+}
+
+export type KrachCommand = {
+  action: 'roulette' | 'slots' | 'deal' | 'hit' | 'stand'
+  stake?: number
+  bet?: string
+  number?: number
+}
+
+export type KrachResult = { values: string[]; net: number; dealer: string[] | null; active: boolean | null }
+type KrachRound<T> = { result: T; wallet: Wallet }
+
+export const readBlackjack = (signal: AbortSignal) => read<KrachRound<KrachResult | null>>('/krach/blackjack', signal)
+
+export async function playKrach(id: string, command: KrachCommand): Promise<KrachRound<KrachResult>> {
+  return (await submit(`${path}/krach/${id}`, 'PUT', command)).json()
 }

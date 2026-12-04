@@ -31,17 +31,20 @@ class EconomyRepository {
                         List.of((String[]) row.getArray("owned").getArray()))).optional();
     }
 
-    void reward(UUID account, int year, boolean finale) {
+    void reward(UUID account, int year, boolean finale, boolean replayAllowed) {
         jdbc.sql("""
                 UPDATE accounts a
                 SET jetons = a.jetons + 100 * (
                         SELECT count(*) FROM epochs WHERE year > a.rewarded_year AND year <= :year
-                    ) + CASE WHEN :finale AND NOT a.finale_rewarded THEN 100 ELSE 0 END,
+                    ) + CASE WHEN :finale AND NOT a.finale_rewarded THEN 100 ELSE 0 END
+                      + CASE WHEN :replay AND :year <= a.rewarded_year AND (NOT :finale OR a.finale_rewarded)
+                             THEN 20 ELSE 0 END,
                     rewarded_year = greatest(a.rewarded_year, :year),
                     finale_rewarded = a.finale_rewarded OR :finale,
                     wallet_version = a.wallet_version + 1
-                WHERE id = :account AND (rewarded_year < :year OR (:finale AND NOT finale_rewarded))
-                """).param("year", year).param("finale", finale).param("account", account).update();
+                WHERE id = :account AND (rewarded_year < :year OR (:finale AND NOT finale_rewarded) OR :replay)
+                """).param("year", year).param("finale", finale).param("replay", replayAllowed)
+                .param("account", account).update();
     }
 
     void purchase(UUID account, String item) {

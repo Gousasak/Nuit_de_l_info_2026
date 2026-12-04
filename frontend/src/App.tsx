@@ -9,13 +9,13 @@ import type { Account, Mode } from './auth/api'
 import Musee from './musee/Musee'
 import Casino2008 from './musee/2008'
 import LeMur from './musee/2019'
-import { premiereCase, type Checkpoint } from './musee/jeu'
+import { premiereCase, type Checkpoint, type Passage } from './musee/jeu'
 import Casino from './musee/2024/Casino'
 import { epoques } from './musee/epoques'
 import { estSalle, type Salle } from './musee/pages'
 import { miniJeux } from './musee/miniJeux'
 import { MenuPage, Resume, ResetDialog } from './MenuPage'
-import { jetons, readWallet, type Wallet } from './economy/api'
+import { leoMoney, readWallet, type Wallet } from './economy/api'
 import { withOutfit } from './economy/outfits'
 import Shop from './economy/Shop'
 import './App.css'
@@ -240,9 +240,9 @@ function App() {
     }} />
   )
 
-  const sauvegarder = useCallback((year: number, finale: boolean) => {
+  const sauvegarder = useCallback((passage: Passage) => {
     if (resetEnCours.current) return Promise.reject(new Error('Réinitialisation en cours'))
-    const operation = saveProgress(year, finale).then((saved) => {
+    const operation = saveProgress(passage).then((saved) => {
       if (saved.wallet) enregistrerWallet(saved.wallet)
       setCompte((current) => current && current.username === username
         ? { ...current, year: Math.max(current.year ?? epoques[0].year, saved.year) }
@@ -315,7 +315,12 @@ function App() {
   const retourMiniJeux = miniJeu ? 'Mini-jeux' : undefined
   const quitterSalle = () => revenirDeSalle(retourSalle)
 
-  if (salle === 'salle-2008') return <><Casino2008 key={vue} onExit={quitterSalle} exitLabel={retourMiniJeux} initialTable={miniJeu?.table} />{accountNotice}</>
+  if (salle === 'salle-2008') return <>
+    <Casino2008 key={`${vue}:${username ?? 'demo'}`} onExit={quitterSalle} exitLabel={retourMiniJeux}
+      initialTable={miniJeu?.table} sessionReady={compte !== undefined} connected={!!compte} {...walletProps} />
+    {authDialog}
+    {!authDialog && accountNotice}
+  </>
   if (salle === 'salle-2024') return <>
     <Casino key={username ?? 'demo'} onExit={quitterSalle} exitLabel={retourMiniJeux}
       sessionReady={compte !== undefined} connected={!!compte} {...walletProps} />
@@ -342,7 +347,7 @@ function App() {
           {compte ? (
             <>
               <div className="home-account-name player-badge">{personnage && <Portrait avatar={personnage} />}{personnage?.name ?? compte.username}</div>
-              {wallet && vue !== 'boutique' && <span className="wallet-balance" aria-label="Solde">{jetons(wallet.balance)}</span>}
+              {wallet && vue !== 'boutique' && <span className="wallet-balance" aria-label="Solde">{leoMoney(wallet.balance)}</span>}
               <button type="button" disabled={resetting} onClick={() => setSettings(true)}>Paramètres</button>
               <button type="button" disabled={deconnexion || resetting} onClick={seDeconnecter}>Déconnexion</button>
             </>

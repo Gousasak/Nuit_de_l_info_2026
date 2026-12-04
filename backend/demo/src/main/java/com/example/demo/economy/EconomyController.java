@@ -7,6 +7,7 @@ import java.util.UUID;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -14,9 +15,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/economy")
 class EconomyController {
     private final EconomyService economy;
+    private final KrachService krach;
 
-    EconomyController(EconomyService economy) {
+    EconomyController(EconomyService economy, KrachService krach) {
         this.economy = economy;
+        this.krach = krach;
     }
 
     @GetMapping("/catalog")
@@ -37,5 +40,15 @@ class EconomyController {
     @PutMapping("/echoes/{id}")
     EconomyService.DrawResult draw(Principal player, @PathVariable UUID id) {
         return economy.draw(player.getName(), id);
+    }
+
+    @GetMapping("/krach/blackjack")
+    KrachService.Round blackjack(Principal player) {
+        return krach.blackjack(player.getName());
+    }
+
+    @PutMapping("/krach/{id}")
+    KrachService.Round play(Principal player, @PathVariable UUID id, @RequestBody KrachService.Command command) {
+        return krach.play(player.getName(), id, command);
     }
 }

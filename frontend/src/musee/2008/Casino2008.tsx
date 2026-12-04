@@ -4,12 +4,22 @@ import Roulette from './game/Roulette'
 import Slots from './game/Slots'
 import { formatJetons } from './game/format'
 import { tables, type Table } from './tables'
+import KrachConnecte from './KrachConnecte'
+import type { Wallet } from '../../economy/api'
 import './casino2008.css'
 
-export default function Casino2008({ onExit, exitLabel = 'Musée', initialTable = 'blackjack' }: {
+export default function Casino2008({ onExit, exitLabel = 'Musée', initialTable = 'blackjack',
+  sessionReady, connected, wallet, walletFailed, onWallet, onRetry, onLogin }: {
   onExit?: () => void
   exitLabel?: string
   initialTable?: Table
+  sessionReady: boolean
+  connected: boolean
+  wallet?: Wallet
+  walletFailed: boolean
+  onWallet: (wallet: Wallet) => void
+  onRetry: () => void
+  onLogin: () => void
 }) {
   const [bankroll, setBankroll] = useState(500)
   const [bailouts, setBailouts] = useState(0)
@@ -70,10 +80,19 @@ export default function Casino2008({ onExit, exitLabel = 'Musée', initialTable 
           <section className="bankroll" aria-label="Capital de jeu">
             <div className="bankroll-main">
               <span className="bankroll-label">Capital de jeu</span>
-              <strong className="bankroll-amount">{formatJetons(bankroll)}</strong>
-              <small>Fonds propres · hors bilan</small>
+              <strong className="bankroll-amount">
+                {!sessionReady ? 'Chargement…' : connected ? wallet && formatJetons(wallet.balance) : formatJetons(bankroll)}
+              </strong>
+              <small>{connected ? 'Solde du musée et de la boutique' : 'Partie de démonstration'}</small>
             </div>
-            <div className="bankroll-actions">
+            {sessionReady && connected && walletFailed && !wallet && (
+              <button type="button" className="btn" onClick={onRetry}>Recharger le solde</button>
+            )}
+            {sessionReady && connected && wallet && wallet.balance < 10 && (
+              <p>Franchis un portail en mode Histoire pour financer une nouvelle mise.</p>
+            )}
+            {sessionReady && !connected && <div className="bankroll-actions">
+              <button type="button" className="btn" onClick={onLogin}>Connexion</button>
               {bankroll < 50 ? (
                 <button type="button" className="btn btn--gold" onClick={bailout}>
                   Renflouement d’État · +500
@@ -86,7 +105,7 @@ export default function Casino2008({ onExit, exitLabel = 'Musée', initialTable 
               {bailouts > 0 && (
                 <span className="bankroll-bailout">Plan Paulson n°{bailouts}</span>
               )}
-            </div>
+            </div>}
           </section>
 
           <nav className="game-tabs" role="tablist" aria-label="Tables du casino">
@@ -107,6 +126,7 @@ export default function Casino2008({ onExit, exitLabel = 'Musée', initialTable 
             ))}
           </nav>
 
+          {sessionReady && (connected ? <KrachConnecte game={game} wallet={wallet} onWallet={onWallet} /> : <>
           <div
             className="game-panel"
             role="tabpanel"
@@ -136,6 +156,7 @@ export default function Casino2008({ onExit, exitLabel = 'Musée', initialTable 
           >
             <Slots bankroll={bankroll} onBankroll={changeBankroll} />
           </div>
+          </>)}
 
           <section className="museum-label">
             <p className="label-kicker">Cartel · Salle 2008</p>
@@ -169,7 +190,7 @@ export default function Casino2008({ onExit, exitLabel = 'Musée', initialTable 
               <span className="howto-num">02</span>
               <h3>Miser</h3>
               <p>
-                Les jetons vont de 10 à 100. Le blackjack paie 3:2, le plein de roulette 35:1,
+                Les mises vont de 10 à 100 LeoMoney. Le blackjack paie 3:2, le plein de roulette 35:1,
                 et les rouleaux jusqu’à ×25.
               </p>
             </div>
@@ -177,8 +198,8 @@ export default function Casino2008({ onExit, exitLabel = 'Musée', initialTable 
               <span className="howto-num">03</span>
               <h3>Survivre</h3>
               <p>
-                Sous 50 jetons, l’État peut te renflouer. C’est le plan Paulson, version arcade :
-                trop petit pour faire faillite.
+                En démonstration, l’État peut te renflouer sous 50 LeoMoney. Avec un compte,
+                ton solde est partagé avec la boutique et le Casino des échos.
               </p>
             </div>
           </section>

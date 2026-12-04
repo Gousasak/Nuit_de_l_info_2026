@@ -19,10 +19,12 @@ export default function Vehicle({ vehicle }: { vehicle?: string }) {
   }
 
   const menthe = vehicle === 'tracteur-menthe'
+  const comete = vehicle === 'tracteur-comete'
   return <>
     <ellipse rx="17" ry="12" fill="#101321" opacity=".8" />
     <path d="M-14 -8h7v4h-7zm0 12h7v4h-7zM8 -6h6v4H8zm0 8h6v4H8z" fill="#10111d" stroke="#9692a9" />
-    <rect x="-12" y="-5" width="25" height="10" rx="3" fill={menthe ? '#57d5a5' : '#f3a347'} stroke={menthe ? '#b9ffe3' : '#ffe0a2'} />
+    <rect x="-12" y="-5" width="25" height="10" rx="3"
+      fill={comete ? '#e15d78' : menthe ? '#57d5a5' : '#f3a347'} stroke={comete ? '#ffbfcf' : menthe ? '#b9ffe3' : '#ffe0a2'} />
     <rect x="-9" y="-4" width="8" height="8" rx="2" fill="#294968" />
     <path d="M-8 -2h4M10 -3v6" stroke="#fff4b1" strokeWidth="1.5" strokeLinecap="round" />
   </>

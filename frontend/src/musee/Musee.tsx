@@ -6,10 +6,10 @@ import Labyrinthe from './Labyrinthe'
 import { pages, type Salle } from './pages'
 import Portrait from '../avatar/Portrait'
 import type { Avatar } from '../avatar/api'
-import { jetons, type Wallet } from '../economy/api'
+import { leoMoney, type Wallet } from '../economy/api'
 import './Musee.css'
 
-import { avancer, directions, plans, premiereCase, type Direction, type Checkpoint } from './jeu'
+import { avancer, directions, plans, premiereCase, type Direction, type Checkpoint, type Passage } from './jeu'
 
 const dureeFinale = 4000
 
@@ -19,7 +19,7 @@ type Props = {
   wallet?: Wallet
   onExit: (partie: Checkpoint) => void
   onRoomEnter: (partie: Checkpoint, salle: Salle) => void
-  progression?: { savedYear: number; onProgress: (year: number, finale: boolean) => Promise<void> }
+  progression?: { savedYear: number; onProgress: (passage: Passage) => Promise<void> }
   initialGame: Checkpoint
 }
 
@@ -28,9 +28,9 @@ export default function Musee({ onExit, onRoomEnter, initialGame, progression, o
   const { jeu, anneeAtteinte } = partie
   const { savedYear = epoques[epoques.length - 1].year, onProgress } = progression ?? {}
   const anneeDebloquee = Math.max(anneeAtteinte, savedYear)
-  const [failedYear, setFailedYear] = useState<number>()
+  const passage = partie.passages?.[0]
+  const [failedPassage, setFailedPassage] = useState<string>()
   const [finaleSauvee, setFinaleSauvee] = useState(false)
-  const [retry, setRetry] = useState(0)
   const surface = useRef<HTMLDivElement>(null)
   const touches = useRef(new Set<Direction>())
   const story = useRef<HTMLElement>(null)
@@ -42,12 +42,18 @@ export default function Musee({ onExit, onRoomEnter, initialGame, progression, o
   if (derniereEscale) preload(explosion, { as: 'image' })
 
   const deplacer = useCallback((commande: Parameters<typeof avancer>[1], distance: number) => {
+    let id: string | undefined
     setPartie((actuelle) => {
       const suivant = avancer(actuelle.jeu, commande, distance, Math.max(actuelle.anneeAtteinte, savedYear))
       if (suivant === actuelle.jeu) return actuelle
-      return { jeu: suivant, anneeAtteinte: Math.max(actuelle.anneeAtteinte, epoques[suivant.escale].year) }
+      const year = epoques[suivant.escale].year
+      const termine = suivant.termine || suivant.escale === actuelle.jeu.escale + 1
+      const passages = onProgress && termine
+        ? [...(actuelle.passages ?? []), { id: id ??= crypto.randomUUID(), year, finale: suivant.termine }]
+        : actuelle.passages
+      return { jeu: suivant, anneeAtteinte: Math.max(actuelle.anneeAtteinte, year), passages }
     })
-  }, [savedYear])
+  }, [onProgress, savedYear])
 
   function choisirEscale(index: number) {
     touches.current.clear()
@@ -124,15 +130,17 @@ export default function Musee({ onExit, onRoomEnter, initialGame, progression, o
   }, [jeu, onExit, onRoomEnter, partie])
 
   useEffect(() => {
-    if (!onProgress || (jeu.termine ? finaleSauvee : anneeAtteinte <= savedYear)) return
+    if (!onProgress || !passage || failedPassage === passage.id) return
     let visible = true
-    onProgress(anneeAtteinte, jeu.termine).then(() => {
-      if (visible && jeu.termine) setFinaleSauvee(true)
+    onProgress(passage).then(() => {
+      if (!visible) return
+      if (passage.finale) setFinaleSauvee(true)
+      setPartie((current) => ({ ...current, passages: current.passages?.filter(({ id }) => id !== passage.id) }))
     }).catch(() => {
-      if (visible) setFailedYear(anneeAtteinte)
+      if (visible) setFailedPassage(passage.id)
     })
     return () => { visible = false }
-  }, [anneeAtteinte, savedYear, onProgress, retry, jeu.termine, finaleSauvee])
+  }, [passage, onProgress, failedPassage])
 
   useEffect(() => {
     if (!jeu.termine) return
@@ -144,11 +152,8 @@ export default function Musee({ onExit, onRoomEnter, initialGame, progression, o
     return () => window.clearTimeout(retour)
   }, [jeu.termine, anneeAtteinte, onExit, onProgress, finaleSauvee])
 
-  const sauvegardeEchouee = failedYear === anneeAtteinte && (jeu.termine ? !finaleSauvee : anneeAtteinte > savedYear)
-  const retenter = () => {
-    setFailedYear(undefined)
-    setRetry((value) => value + 1)
-  }
+  const sauvegardeEchouee = !!passage && failedPassage === passage.id
+  const retenter = () => setFailedPassage(undefined)
 
   if (jeu.termine) {
     return (
@@ -172,7 +177,7 @@ export default function Musee({ onExit, onRoomEnter, initialGame, progression, o
         <header className="museum-header">
           <button type="button" className="back-button" onClick={() => onExit(partie)}>Accueil</button>
           <div className="museum-account">
-            {wallet && <span className="wallet-balance" aria-label="Solde">{jetons(wallet.balance)}</span>}
+            {wallet && <span className="wallet-balance" aria-label="Solde">{leoMoney(wallet.balance)}</span>}
             {avatar && <div className="player-badge"><Portrait avatar={avatar} />{avatar.name}</div>}
             {onSettings && <button type="button" className="back-button" onClick={() => {
               touches.current.clear()

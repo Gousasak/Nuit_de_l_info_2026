@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { AuthError } from '../../auth/api'
-import { drawEchoes, jetons, type Wallet } from '../../economy/api'
+import { drawEchoes, leoMoney, type Wallet } from '../../economy/api'
 import './Casino.css'
 
 const symboles = ['☀', '☾', '✦'] as const
@@ -32,7 +32,7 @@ export default function Casino({
 
   function afficher(nouveau: string[], gain: number) {
     setTirage(nouveau)
-    setMessage(`${nouveau.map((symbole) => noms[symbole]).join(', ')}. ${gain ? `Gain de ${jetons(gain)}.` : 'Aucun gain.'}`)
+    setMessage(`${nouveau.map((symbole) => noms[symbole]).join(', ')}. ${gain ? `Gain de ${leoMoney(gain)}.` : 'Aucun gain.'}`)
   }
 
   async function jouer() {
@@ -71,18 +71,18 @@ export default function Casino({
       <button type="button" className="back-button" onClick={onExit}>{exitLabel}</button>
       <section className="casino-panel" aria-labelledby="casino-title">
         <h1 id="casino-title">Le Casino des échos</h1>
-        <p>Un tirage coûte un jeton. Une paire rapporte 2 jetons, un trio en rapporte 8.</p>
+        <p>Un tirage coûte 1 LeoMoney. Une paire rapporte 2 LeoMoney et un trio en rapporte 8.</p>
         <div className="casino-reels" aria-hidden="true">
           {(tirage.length ? tirage : symboles).map((symbole, index) => <span key={index}>{symbole}</span>)}
         </div>
         {sessionReady && !connected && (
           <p>Mode démo. <button type="button" className="back-button" onClick={onLogin}>Utiliser le solde de mon compte</button></p>
         )}
-        {sessionReady && solde !== undefined && <p className="wallet-balance">Solde <strong>{jetons(solde)}</strong></p>}
+        {sessionReady && solde !== undefined && <p className="wallet-balance">Solde <strong>{leoMoney(solde)}</strong></p>}
         {sessionReady && connected && solde === undefined && (walletFailed
           ? <p>Solde indisponible. <button type="button" className="back-button" onClick={onRetry}>Réessayer</button></p>
           : <p>Chargement du solde…</p>)}
-        {connected && solde === 0 && !retryDraw && <p>Franchis un nouveau portail en mode Histoire pour gagner des jetons.</p>}
+        {connected && solde === 0 && !retryDraw && <p>Franchis un portail en mode Histoire pour gagner des LeoMoney.</p>}
         <p role="status">{message}</p>
         {sessionReady && (!connected && solde === 0
           ? <button className="start-button" onClick={() => { setDemo(soldeInitial); setMessage('Nouvelle partie.') }}>Rejouer</button>

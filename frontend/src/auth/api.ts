@@ -1,5 +1,6 @@
 import type { Avatar } from '../avatar/api'
 import type { Wallet } from '../economy/api'
+import type { Passage } from '../musee/jeu'
 
 const authPath = '/api/v1/auth'
 
@@ -75,8 +76,8 @@ export async function logout() {
   await submit(`${authPath}/logout`, 'POST')
 }
 
-export async function saveProgress(year: number, finale: boolean): Promise<{ year: number; wallet: Wallet }> {
-  return (await submit('/api/v1/progress', 'PUT', { year, finale })).json()
+export async function saveProgress({ year, finale, id }: Passage): Promise<{ year: number; wallet: Wallet }> {
+  return (await submit('/api/v1/progress', 'PUT', { year, finale, completionId: id })).json()
 }
 
 export async function resetProgress(): Promise<number> {

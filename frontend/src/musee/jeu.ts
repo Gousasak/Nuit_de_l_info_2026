@@ -39,7 +39,8 @@ export type Jeu = Point & {
   sortie?: Sortie
 }
 
-export type Checkpoint = { jeu: Jeu; anneeAtteinte: number }
+export type Passage = { id: string; year: number; finale: boolean }
+export type Checkpoint = { jeu: Jeu; anneeAtteinte: number; passages?: Passage[] }
 
 export function premiereCase(escale: number): Jeu {
   const { width, spawn } = plans[escale]

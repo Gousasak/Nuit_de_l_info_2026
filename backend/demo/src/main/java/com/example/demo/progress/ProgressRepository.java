@@ -1,5 +1,7 @@
 package com.example.demo.progress;
 
+import java.util.UUID;
+
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -29,6 +31,11 @@ class ProgressRepository {
                 RETURNING year
                 """).param("username", username).param("year", year)
                 .query(Integer.class).optional().orElse(0);
+    }
+
+    boolean recordCompletion(UUID account, UUID id) {
+        return jdbc.sql("INSERT INTO level_completions (account_id, id) VALUES (:account, :id) ON CONFLICT DO NOTHING")
+                .param("account", account).param("id", id).update() == 1;
     }
 
     void delete(String username) {

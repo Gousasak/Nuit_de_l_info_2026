@@ -1,6 +1,7 @@
 package com.example.demo.progress;
 
 import java.security.Principal;
+import java.util.UUID;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -22,7 +23,7 @@ class ProgressController {
 
     @PutMapping("/api/v1/progress")
     ProgressService.SavedProgress save(Principal player, @RequestBody ProgressRequest request) {
-        return progress.saveYear(player.getName(), request.year(), Boolean.TRUE.equals(request.finale()));
+        return progress.saveYear(player.getName(), request.year(), Boolean.TRUE.equals(request.finale()), request.completionId());
     }
 
     @DeleteMapping("/api/v1/progress")
@@ -30,7 +31,7 @@ class ProgressController {
         return new ProgressData(progress.resetYear(player.getName()));
     }
 
-    record ProgressRequest(int year, Boolean finale) {
+    record ProgressRequest(int year, Boolean finale, UUID completionId) {
     }
 
     record ProgressData(int year) {

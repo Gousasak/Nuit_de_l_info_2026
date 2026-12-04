@@ -15,8 +15,10 @@ public class EconomyService {
             new Item("tenue-classique", "Tenue personnelle", 0, false),
             new Item("tenue-aurore", "Veste Aurore", 80, false),
             new Item("tenue-nebuleuse", "Tenue Nébuleuse", 150, false),
+            new Item("tenue-eclipse", "Combinaison Éclipse", 220, false),
             new Item("tracteur-classique", "Tracteur d’origine", 0, true),
             new Item("tracteur-menthe", "Tracteur Menthe", 100, true),
+            new Item("tracteur-comete", "Tracteur Comète", 140, true),
             new Item("buggy", "Buggy des dunes", 180, true),
             new Item("navette", "Navette temporelle", 300, true));
 
@@ -38,8 +40,8 @@ public class EconomyService {
         return repository.lockAccount(username).orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
     }
 
-    public void reward(UUID account, int year, boolean finale) {
-        repository.reward(account, year, finale);
+    public void reward(UUID account, int year, boolean finale, boolean replayAllowed) {
+        repository.reward(account, year, finale, replayAllowed);
     }
 
     @Transactional
