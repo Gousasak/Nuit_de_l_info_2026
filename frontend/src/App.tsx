@@ -21,14 +21,14 @@ import Shop from './economy/Shop'
 import './App.css'
 
 type ModeJeu = 'visite' | 'libre'
-type Vue = 'accueil' | 'start' | 'mini-jeux' | 'resume' | 'boutique' | ModeJeu | Salle | `mini-jeux/${string}`
+type Vue = 'accueil' | 'start' | 'demo' | 'mini-jeux' | 'resume' | 'boutique' | ModeJeu | Salle | `mini-jeux/${string}`
 type Acces = { mode: Mode; entrerApres: boolean }
 
 function vueDepuisHash(): Vue {
   const destination = window.location.hash.slice(1)
   if (destination === 'portails') return 'visite'
   if (destination === 'visite' || destination === 'libre' || destination === 'start' ||
-      destination === 'mini-jeux' || destination === 'resume' || destination === 'boutique') return destination
+      destination === 'mini-jeux' || destination === 'resume' || destination === 'boutique' || destination === 'demo') return destination
   const miniJeu = miniJeux.find(({ id }) => destination === `mini-jeux/${id}`)
   if (miniJeu) return `mini-jeux/${miniJeu.id}`
   return estSalle(destination) ? destination : 'accueil'
@@ -374,6 +374,16 @@ function App() {
           </div>
           {compte && <button type="button" className="back-button reset-button" disabled={deconnexion || resetting} onClick={() => setReset(true)}>Réinitialiser le mode Histoire</button>}
         </MenuPage>
+      ) : vue === 'demo' ? (
+        <MenuPage key={vue} titre="Démo express" onBack={revenirAccueil}>
+          <p>En mode Libre, choisis une année sur la frise. Conduis avec les flèches jusqu’au portail bleu de 2008, 2019 ou 2024. Le menu Mini-jeux donne aussi accès aux salles.</p>
+          <nav className="demo-links" aria-label="Parcours de démonstration">
+            <a className="back-button" href="#libre">Labyrinthe libre</a>
+            <a className="back-button" href="#mini-jeux">Mini-jeux</a>
+            <a className="back-button" href="#start">Parcours de compte</a>
+            <a className="back-button" href="#resume">Aide et raccourcis</a>
+          </nav>
+        </MenuPage>
       ) : vue === 'mini-jeux' ? (
         <MenuPage key={vue} titre="Mini-jeux" onBack={revenirAccueil}>
           <div className="menu-options">
@@ -410,7 +420,7 @@ function App() {
               <button type="button" className="back-button" onClick={() => ouvrirDepuisAccueil('resume')}>Résumé</button>
             </div>
           </nav>
-          <p className="departure">Première escale <strong>{epoques[0].year}</strong></p>
+          <p className="departure">Première escale <strong>{epoques[0].year}</strong> · <a className="demo-entry" href="#demo">Démo express</a></p>
           {notice && <p className="home-auth-notice" role="status">{notice}</p>}
         </div>
         <div className="portal-stage" aria-hidden="true">

@@ -214,3 +214,7 @@
 .reset-dialog h2 { @apply mb-3; }
 .reset-actions { @apply mt-5 flex flex-wrap gap-3; }
 .reset-actions .menu-option { @apply border-ember bg-ember text-bunker hover:bg-bone; }
+
+.demo-entry { color: inherit; text-decoration: underline; text-underline-offset: .2em; }
+.demo-links { display: flex; flex-wrap: wrap; gap: .75rem; margin-block: 1rem; }
+.demo-links a { text-decoration: none; }

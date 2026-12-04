@@ -22,6 +22,7 @@ export function Resume() {
         <li><strong>Histoire.</strong> Avancez d’escale en escale. La frise affiche les dates débloquées et votre compte mémorise la dernière escale atteinte. Vous pouvez réinitialiser cette progression depuis le choix du mode.</li>
         <li><strong>Libre.</strong> Toutes les époques et leurs raccourcis sont accessibles d’emblée. Vous pouvez explorer sans compte et reprendre votre parcours Histoire ensuite.</li>
       </ul>
+      <p>Pour révéler le raccourci turquoise de 2006 vers 2011 en mode Histoire, atteignez 2011 puis revenez en 2006 depuis la frise. En 2025, le raccourci turquoise apparaît après avoir atteint 2027. En mode Libre, les deux sont accessibles dès le départ.</p>
     </section>
     <section aria-labelledby="summary-games">
       <h2 id="summary-games">Les mini-jeux</h2>
@@ -35,6 +36,11 @@ export function Resume() {
     <section aria-labelledby="summary-shop">
       <h2 id="summary-shop">Compte et boutique</h2>
       <p>Les paramètres du compte permettent de personnaliser votre avatar. Les niveaux terminés en mode Histoire rapportent des LeoMoney utilisables dans les deux casinos et à la boutique pour acheter des tenues et des véhicules.</p>
+      <ol>
+        <li>Choisissez <strong>Connexion → Inscription</strong>, personnalisez votre avatar puis envoyez la demande. La fenêtre de suivi affiche son état.</li>
+        <li>Un administrateur examine la demande dans <strong>Paramètres → Demandes</strong>. Après validation, connectez-vous pour ouvrir le récapitulatif et le guide.</li>
+        <li>Dans <strong>Paramètres → Fermeture</strong>, choisissez une échéance et une durée de conservation. Le musée affiche un rappel avant la fermeture.</li>
+      </ol>
     </section>
     <section aria-labelledby="summary-epochs">
       <h2 id="summary-epochs">Les époques</h2>

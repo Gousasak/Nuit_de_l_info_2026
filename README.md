@@ -127,3 +127,28 @@ La validation administrative sépare la demande du droit d’accès. Le suivi da
 Le serveur calcule les gains et applique les mouvements de LeoMoney dans une transaction. Chaque passage et chaque coup porte un identifiant utilisé pour éviter de comptabiliser deux fois une demande renvoyée après une coupure.
 
 Pour créer le premier administrateur, renseignez `MUSEUM_ADMIN_USERNAME` et `MUSEUM_ADMIN_PASSWORD` avant de lancer le serveur. Le mot de passe doit contenir 12 à 128 caractères. Au démarrage, le serveur crée ce compte administrateur s’il est absent. Le secret fourni sert à cette création initiale. Un pseudo déjà attribué à un joueur ou à une demande doit être remplacé par un pseudo disponible. Retirez les variables d’amorçage une fois le compte créé et utilisez l’onglet **Mot de passe** pour le modifier.
+
+## Démo vidéo et remise au jury
+
+- **Code et ZIP.** [Branche production sur GitHub](https://github.com/Gousasak/Nuit_de_l_info_2026/tree/production) ou [télécharger le ZIP de production](https://github.com/Gousasak/Nuit_de_l_info_2026/archive/refs/heads/production.zip).
+- **Page.** En local, [Musée du temps](http://127.0.0.1:5173/) et [Démo express](http://127.0.0.1:5173/#demo). Ces liens nécessitent de lancer le projet. Si vous hébergez le musée, donnez au jury l’URL publique équivalente.
+- **Vidéo.** Cliquez sur **Démo express**, sous les boutons de l’accueil. Ouvrez **Labyrinthe libre**, sélectionnez **2008** dans la frise et conduisez le tracteur dans le portail bleu. Pour une prise plus courte, ouvrez **Mini-jeux** et choisissez directement une table. Pour montrer le compte, utilisez **Parcours de compte** puis **Histoire**. Préparez un compte administrateur et un compte joueur dans deux profils de navigateur si vous filmez la validation.
+- **CGI.** Envoyez le [guide prêt à copier dans le corps du courriel](JURY-CGI.md) à [defiCGI.nuitdelinfo@gmail.com](mailto:defiCGI.nuitdelinfo@gmail.com), avec le lien Git ou le ZIP. Pour la remise du labyrinthe, fournissez le lien de la page, celui de la forge et la section suivante.
+
+## Labyrinthe · activation et séquences cachées
+
+**Start → Libre** permet de tester les 13 escales directement. **Start → Histoire** demande un compte validé et débloque la frise au fil du parcours. **Résumé** donne les commandes et les raccourcis depuis l’interface.
+
+| Action | Résultat |
+| --- | --- |
+| Entrer dans le portail bleu de 2008, 2019 ou 2024 | Ouvre Le Krach, Le Mur ou le Casino des échos. Le bouton de retour au musée rend le véhicule. |
+| Atteindre 2011 puis revenir en 2006 via la frise | Révèle un portail turquoise vers 2011 en mode Histoire. |
+| Atteindre 2027 puis revenir en 2025 via la frise | Révèle un portail turquoise vers 2027 en mode Histoire. |
+| Entrer dans le portail corail en 2046 | Lance la scène finale puis revient au menu. |
+| Rejouer une sortie de niveau en mode Histoire | Rapporte 20 LeoMoney, contre 100 lors du premier passage. |
+
+## Bugs
+
+- **Page blanche après une mise à jour des dépendances.** Arrêtez Vite, lancez `./install --frontend`, puis `./run` afin de recharger la configuration CSS.
+- **Le blackjack affiche « La main ne peut pas être chargée ».** Relancez Spring Boot via `./run` pour charger l’API du Krach et appliquer la migration LeoMoney, puis choisissez **Réessayer**.
+- **Le pseudo change à la connexion.** C’est un bug volontaire et rare du défi. Le bouton **Rétablir mon pseudo** permet de corriger la saisie.
