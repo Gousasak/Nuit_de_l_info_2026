@@ -1,17 +1,20 @@
 import { useEffect, useState } from 'react'
 import Musee from './musee/Musee'
+import Casino2008 from './musee/2008'
 import LeMur from './musee/2019'
 import { epoques } from './musee/epoques'
 import './App.css'
 
 const visiteHash = '#visite'
-const salleHash = '#salle-2019'
+const salle2008Hash = '#salle-2008'
+const salle2019Hash = '#salle-2019'
 
-type Vue = 'accueil' | 'visite' | 'salle'
+type Vue = 'accueil' | 'visite' | 'salle-2008' | 'salle-2019'
 
 function vueDepuisHash(): Vue {
   if (window.location.hash === visiteHash) return 'visite'
-  if (window.location.hash === salleHash) return 'salle'
+  if (window.location.hash === salle2008Hash) return 'salle-2008'
+  if (window.location.hash === salle2019Hash) return 'salle-2019'
   return 'accueil'
 }
 
@@ -52,7 +55,11 @@ function App() {
     return <Musee onExit={revenirAccueil} />
   }
 
-  if (vue === 'salle') {
+  if (vue === 'salle-2008') {
+    return <Casino2008 onExit={revenirMusee} />
+  }
+
+  if (vue === 'salle-2019') {
     return <LeMur onExit={revenirMusee} />
   }
 
