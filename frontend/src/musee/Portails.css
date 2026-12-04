@@ -3,10 +3,7 @@
   animation: portail-lueur 1800ms ease-in-out infinite alternate;
 }
 
-.museum-door-swirl {
-  stroke-dasharray: 9 2;
-  animation: portail-courant 3000ms linear infinite;
-}
+.museum-door-motifs { opacity: .8; }
 
 .museum-door-label {
   font: 700 8px var(--mono);
@@ -21,12 +18,7 @@
   to { opacity: 1; }
 }
 
-@keyframes portail-courant {
-  to { stroke-dashoffset: -22; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .museum-door-reflection,
-  .museum-door-vortex,
-  .museum-door-swirl { animation: none; }
+  .museum-door-vortex { animation: none; }
 }
