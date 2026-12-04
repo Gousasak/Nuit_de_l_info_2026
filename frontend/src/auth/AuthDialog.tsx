@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { authenticate, AuthError, authUnavailable } from './api'
 import type { Account, Mode } from './api'
+import { modifierPseudo } from './pseudo'
 import './AuthDialog.css'
 
 type Props = {
@@ -16,6 +17,7 @@ export default function AuthDialog({ initialMode, onClose, onSuccess }: Props) {
   const request = useRef<AbortController | null>(null)
   const [mode, setMode] = useState(initialMode)
   const [username, setUsername] = useState('')
+  const [pseudoAvantChangement, setPseudoAvantChangement] = useState<string | null>(null)
   const [password, setPassword] = useState('')
   const [visible, setVisible] = useState(false)
   const [pending, setPending] = useState(false)
@@ -35,6 +37,8 @@ export default function AuthDialog({ initialMode, onClose, onSuccess }: Props) {
   function changerMode(next: Mode) {
     if (next === mode) return
     setMode(next)
+    if (pseudoAvantChangement !== null) setUsername(pseudoAvantChangement)
+    setPseudoAvantChangement(null)
     setPassword('')
     setVisible(false)
     setError(null)
@@ -44,13 +48,29 @@ export default function AuthDialog({ initialMode, onClose, onSuccess }: Props) {
   async function envoyer(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (pending) return
+    const pseudo = username.trim()
+    if (!registering) {
+      if (pseudoAvantChangement !== null) {
+        usernameInput.current?.focus()
+        return
+      }
+
+      const pseudoModifie = modifierPseudo(pseudo)
+      if (pseudoModifie !== pseudo) {
+        setPseudoAvantChangement(username)
+        setUsername(pseudoModifie)
+        setError({ message: 'Une lettre de ton pseudo a changé. Corrige-le et réessaie.', username: true })
+        usernameInput.current?.focus()
+        return
+      }
+    }
     setPending(true)
     setError(null)
     const submission = new AbortController()
     request.current = submission
 
     try {
-      const account = await authenticate(mode, { username: username.trim(), password }, submission.signal)
+      const account = await authenticate(mode, { username: pseudo, password }, submission.signal)
       if (!submission.signal.aborted) onSuccess(account)
     } catch (failure) {
       if (submission.signal.aborted) return
@@ -110,6 +130,7 @@ export default function AuthDialog({ initialMode, onClose, onSuccess }: Props) {
                 aria-describedby={error?.username ? 'auth-error' : registering ? 'auth-username-hint' : undefined}
                 onChange={(event) => {
                   setUsername(event.target.value)
+                  setPseudoAvantChangement(null)
                   setError(null)
                 }}
               />
@@ -131,7 +152,7 @@ export default function AuthDialog({ initialMode, onClose, onSuccess }: Props) {
                   aria-describedby={registering ? 'auth-password-hint' : undefined}
                   onChange={(event) => {
                     setPassword(event.target.value)
-                    setError(null)
+                    if (pseudoAvantChangement === null) setError(null)
                   }}
                 />
                 <button type="button" disabled={pending} onClick={() => setVisible(!visible)}>
